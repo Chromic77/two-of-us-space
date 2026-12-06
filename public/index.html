@@ -1,0 +1,3572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6f8">
+<title>黑猫与鲨鱼 · 两个人的空间</title>
+<!--ZHIHU_BOOT-->
+<style>
+/* ============================================================
+   两个人的空间 · 网页版
+   单文件、零依赖、离线可用。设计语言沿用小程序：
+   纸本手记 + 宋体标题 + 等宽数字 + 克制的蓝绿点缀。
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --bg:#f3f6f8;
+  --paper:#fffefa;
+  --ink:#25364c;
+  --ink-2:#485d75;
+  --muted:#637286;
+  --line:#e4e8ea;
+  --line-soft:#eef1f4;
+  --blue:#476aaa;
+  --blue-deep:#3d5c94;
+  --blue-soft:#e7eefb;
+  --lilac:#eeebf7;
+  --sage:#e8f0e8;
+  --sage-ink:#536f5b;
+  --sand:#f3ecdf;
+  --terra:#c08a72;
+  --red:#aa4449;
+  --red-soft:#f9eeee;
+  --r-card:18px;
+  --r-btn:14px;
+  --shadow:0 1px 2px rgba(37,54,76,.04),0 8px 24px -18px rgba(37,54,76,.28);
+}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:15px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;transition:transform .14s ease,opacity .14s ease,background-color .14s ease}
+button:active{transform:scale(.975)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font:inherit;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:#d7e3f7}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+.serif{font-family:"Songti SC","STSong","SimSun",Georgia,serif}
+
+/* ---------- 骨架 ---------- */
+.app{min-height:100vh}
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:238px;z-index:30;
+  display:flex;flex-direction:column;gap:15px;
+  padding:22px 16px 16px;
+  background:#fbfcfd;border-right:1px solid var(--line);
+}
+.rail__brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.rail__mark{width:38px;height:38px;flex:0 0 auto;color:var(--blue)}
+.rail__name{font-family:"Songti SC","STSong",Georgia,serif;font-size:19px;font-weight:600;letter-spacing:.5px;line-height:1.25}
+.rail__sub{font-size:10px;letter-spacing:1.6px;color:#9aa9ba;text-transform:uppercase;margin-top:1px}
+
+/* ---------- 知乎身份与登录闸门 ---------- */
+.rail__me{display:flex;align-items:center;gap:9px;margin:14px 6px 0;padding:9px 10px;border-radius:12px;background:#f7f9fb;border:1px solid #eef1f4}
+.rail__me img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#dfe7f0;flex:none}
+.rail__me .rail__me-txt{min-width:0}
+.rail__me b{display:block;font-size:12.5px;font-weight:600;color:#25364c;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail__me span{display:block;font-size:10px;color:#93a1b2;letter-spacing:.4px;margin-top:1px}
+.rail__room{margin:10px 6px 0;padding:9px 10px;border-radius:12px;background:#fff;border:1px solid #eef1f4}
+.rail__room-top{display:flex;align-items:baseline;gap:6px}
+.rail__room-label{font-size:10px;color:#93a1b2;letter-spacing:.4px;flex:none}
+.rail__room-code{font-size:13px;font-weight:600;color:#25364c;letter-spacing:.12em}
+.rail__room-sub{margin-top:3px;font-size:10.5px;color:#93a1b2;line-height:1.5}
+.rail__room-acts{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.rail__room-acts .chip{font-size:11px;padding:4px 8px}
+
+body.is-locked .app{display:none}
+body.is-locked{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:26px;
+  background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#eef3f9 52%,#e1e9f2 100%)}
+body.is-locked .gate{display:grid}
+.gate__card{width:min(430px,100%);text-align:center;background:var(--paper);border:1px solid var(--line);
+  border-radius:24px;padding:36px 30px 28px;box-shadow:0 24px 70px -34px rgba(37,54,76,.45)}
+.gate__mark{width:60px;height:60px;margin:0 auto 16px;display:block;color:var(--blue)}
+.gate__title{font-family:"Songti SC","STSong",Georgia,serif;font-size:29px;line-height:1.25;letter-spacing:.6px;margin:0}
+.gate__sub{margin:10px 0 24px;color:#637286;font-size:13px;line-height:1.85}
+.gate__btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;
+  border-radius:var(--r-btn);background:#0084ff;color:#fff;font-size:15px;font-weight:600;text-decoration:none;
+  box-shadow:0 12px 26px -14px rgba(0,132,255,.95);transition:background .15s}
+.gate__btn:hover{background:#0077e6}
+.gate__btn .zh{width:20px;height:20px;flex:none}
+.gate__note{margin:15px 0 0;font-size:11.5px;color:#93a1b2;line-height:1.85}
+.gate__err{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:12px;line-height:1.65;text-align:left}
+
+/* ---------- 知乎页 ---------- */
+.zh-head{display:flex;align-items:center;gap:12px}
+.zh-head img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#dfe7f0;flex:none}
+.zh-sec{margin-top:16px}
+.zh-sec__title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#485d75;margin:0 0 8px}
+.zh-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid #eef1f4}
+.zh-item:first-of-type{border-top:0;padding-top:4px}
+.zh-item__main{min-width:0;flex:1}
+.zh-item__t{font-size:13.5px;line-height:1.55;color:#25364c;text-decoration:none;display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.zh-item__t:hover{color:#476aaa}
+.zh-item__m{font-size:11px;color:#93a1b2;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zh-item__btn{flex:none;font-family:inherit;font-size:11.5px;padding:5px 10px;border-radius:9px;border:1px solid #cfdbea;background:#fff;color:#3d5c94;cursor:pointer}
+.zh-item__btn:hover{background:#e7eefb}
+.zh-item__btn.is-on{background:#e8f0e8;border-color:#cfe0d2;color:#536f5b;cursor:default}
+.read-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #eef1f4}
+.read-item:first-of-type{border-top:0;padding-top:2px}
+.read-item__t{font-size:13.5px;color:#25364c;line-height:1.5;text-decoration:none;flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.read-item__t:hover{color:#476aaa}
+
+.who{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.who__label{font-size:11px;letter-spacing:1.2px;color:#8b9aab;margin-bottom:8px}
+.who__row{display:flex;gap:6px}
+.who__btn{
+  flex:1;min-width:0;padding:7px 6px;border-radius:9px;font-size:13px;
+  color:var(--ink-2);background:#f1f4f8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.who__btn.is-on{background:var(--blue);color:#fff;font-weight:600}
+
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-y:auto}
+.nav li{display:flex;min-width:0}
+.nav__item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:11px;
+  color:#4a5d73;font-size:13.5px;line-height:1.25;
+  position:relative;
+}
+.nav__item:hover{background:#eff3f8}
+.nav__item.is-on{background:var(--blue-soft);color:var(--blue-deep);font-weight:600}
+.nav__item .icon{width:18px;height:18px;flex:0 0 auto;opacity:.9}
+.nav__badge{
+  margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+  background:var(--blue);color:#fff;font-size:11px;line-height:19px;text-align:center;font-weight:600;
+}
+.nav__dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--terra)}
+
+.rail__foot{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.foot-btn{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;
+  font-size:12.5px;color:#7b8a9c;
+}
+.foot-btn:hover{background:#eff3f8;color:var(--ink-2)}
+.foot-btn .icon{width:15px;height:15px}
+
+.stage{margin-left:238px;padding:40px 40px 88px;min-height:100vh}
+.stage__inner{max-width:960px;margin:0 auto;animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  button:active{transform:none}
+}
+
+/* ---------- 排版 ---------- */
+.eyebrow{font-size:11px;letter-spacing:2px;color:#8b9aab;text-transform:uppercase}
+.page-title{
+  font-family:"Songti SC","STSong",Georgia,serif;
+  font-size:31px;font-weight:600;letter-spacing:.5px;line-height:1.35;margin-top:5px;
+}
+.page-sub{margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.7}
+
+/* ---------- 卡片 ---------- */
+.card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:22px;
+  box-shadow:var(--shadow);
+}
+.card--tight{padding:16px 18px}
+.card--flush{padding:0;overflow:hidden}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-title{font-family:"Songti SC","STSong",Georgia,serif;font-size:16.5px;font-weight:600;letter-spacing:.3px}
+.card-note{font-size:12px;color:#93a1b1}
+.divider{height:1px;background:var(--line-soft);margin:14px 0}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 18px;border-radius:var(--r-btn);
+  font-size:14px;font-weight:600;line-height:1.2;
+  background:#eef3f9;color:var(--blue-deep);
+}
+.btn:hover{background:#e3ebf8}
+.btn--primary{background:var(--blue);color:#fff}
+.btn--primary:hover{background:#3d5c94}
+.btn--ghost{background:transparent;color:var(--blue);font-weight:500;padding:8px 10px}
+.btn--ghost:hover{background:var(--blue-soft)}
+.btn--outline{background:transparent;border:1px solid #cfdbea;color:var(--blue-deep)}
+.btn--danger{background:var(--red-soft);color:var(--red)}
+.btn--sm{padding:7px 13px;font-size:12.5px;border-radius:10px}
+.btn .icon{width:16px;height:16px}
+
+.link{
+  color:var(--blue);font-size:12.5px;padding:2px 0;border-bottom:1px solid transparent;
+}
+.link:hover{border-bottom-color:currentColor}
+
+/* ---------- 表单 ---------- */
+.input,.textarea,.select{
+  width:100%;background:#f4f7fa;border:1px solid #dfe6ef;border-radius:12px;
+  padding:11px 14px;font-size:14.5px;line-height:1.55;outline:none;
+  transition:border-color .15s, background-color .15s;
+}
+.input:focus,.textarea:focus,.select:focus{border-color:#a9bfdc;background:#fff}
+.textarea{resize:vertical;min-height:96px}
+.input::placeholder,.textarea::placeholder{color:#8b9aab}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field-label{display:block;font-size:12.5px;color:#6a7b8e;margin-bottom:6px;font-weight:500}
+.hint{font-size:11.5px;color:#93a1b1;margin-top:6px;line-height:1.6}
+
+/* ---------- 通用小件 ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;
+  background:var(--blue-soft);color:#4b648e;font-size:11.5px;line-height:1.5;
+}
+.chip--sage{background:var(--sage);color:var(--sage-ink)}
+.chip--sand{background:var(--sand);color:#8a7550}
+.chip--lilac{background:var(--lilac);color:#5f5590}
+.chip--plain{background:#eef1f5;color:#7b8a9c}
+.empty{
+  padding:34px 18px;text-align:center;color:#96a3b2;font-size:13px;line-height:1.8;
+}
+.empty .icon{width:26px;height:26px;margin:0 auto 8px;opacity:.5}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muted{color:var(--muted)}
+.tiny{font-size:11.5px;color:#93a1b1}
+.only-mobile{display:none}
+@media (max-width:820px){.only-mobile{display:block}}
+
+/* ---------- 首页 ---------- */
+.hero{display:grid;grid-template-columns:132px 1fr;gap:26px;align-items:center;margin-bottom:22px}
+.hero__mark{color:var(--blue);width:132px;height:132px}
+.hero__title{font-family:"Songti SC","STSong",Georgia,serif;font-size:34px;font-weight:600;letter-spacing:1px;line-height:1.3}
+.hero__line{margin-top:8px;color:var(--muted);font-size:13.5px}
+.hero__days{display:flex;align-items:baseline;gap:9px;margin-top:14px}
+.hero__num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:52px;line-height:1;letter-spacing:-2px;color:var(--blue-deep);font-weight:600}
+.hero__unit{font-size:12px;letter-spacing:2px;color:#93a1b1}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:14px 15px;display:flex;flex-direction:column;gap:2px;
+}
+.stat__n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:23px;line-height:1.2;letter-spacing:-.5px}
+.stat__k{font-size:11.5px;color:#8b9aab}
+.stat--blue .stat__n{color:var(--blue-deep)}
+.stat--sage .stat__n{color:var(--sage-ink)}
+.stat--sand .stat__n{color:#9a7f4f}
+.stat--lilac .stat__n{color:#5f5590}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.entry{
+  display:flex;flex-direction:column;align-items:flex-start;gap:9px;
+  padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--paper);
+  min-height:104px;transition:transform .16s ease,border-color .16s ease;
+}
+.entry:hover{transform:translateY(-2px);border-color:#cfdbeb}
+.entry__ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.entry__ico .icon{width:18px;height:18px}
+.entry__t{font-size:14px;font-weight:600;color:var(--ink)}
+.entry__d{font-size:11.5px;color:#8b9aab;line-height:1.5}
+.i-blue{background:var(--blue-soft);color:var(--blue)}
+.i-lilac{background:var(--lilac);color:#5f5590}
+.i-sage{background:var(--sage);color:var(--sage-ink)}
+.i-sand{background:var(--sand);color:#96794e}
+.i-rose{background:#f9eeee;color:#aa5f63}
+
+/* ---------- 留言 ---------- */
+.msg{display:flex;gap:11px;padding:15px 0;border-bottom:1px solid var(--line-soft)}
+.msg:last-child{border-bottom:0;padding-bottom:2px}
+.msg__ava{
+  width:32px;height:32px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;
+}
+.ava-me{background:var(--blue-soft);color:var(--blue-deep)}
+.ava-ta{background:#f7e9e7;color:#a9686b}
+.msg__body{flex:1;min-width:0}
+.msg__head{display:flex;align-items:baseline;gap:8px}
+.msg__who{font-size:13px;font-weight:600}
+.msg__time{font-size:11px;color:#9aa9ba}
+.msg__text{margin-top:3px;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:break-word}
+
+/* ---------- 信件 ---------- */
+.letter{
+  position:relative;background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;padding:17px 19px 14px;cursor:pointer;
+  transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.letter:hover{border-color:#cfdbea;transform:translateY(-1px);box-shadow:var(--shadow)}
+.letter + .letter{margin-top:11px}
+.letter__top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.letter__seal{
+  width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:600;background:var(--lilac);color:#5f5590;
+}
+.letter__seal--ta{background:#f7ecec;color:#a06a6e}
+.letter__no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#a3b0be;letter-spacing:.6px}
+.letter__who{font-size:12.5px;color:#6a7b8e}
+.letter__time{font-size:11px;color:#a9b6c4;margin-left:auto}
+.letter__body{
+  margin-top:8px;font-family:"Songti SC","STSong","SimSun",Georgia,serif;
+  font-size:14.5px;line-height:1.95;color:#2b3b50;white-space:pre-wrap;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.letter__quote{
+  margin-top:10px;padding:8px 11px;border-left:2px solid #dbe3ee;background:#f6f9fc;
+  border-radius:0 8px 8px 0;font-size:12px;color:#7b8a9c;line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.letter__foot{display:flex;align-items:center;gap:12px;margin-top:10px}
+.letter__foot .link{font-size:12px;color:#8b9aab}
+.letter__paper{
+  position:relative;background:#fdfbf4;border:1px solid #ece3d2;border-radius:14px;padding:22px;
+}
+.letter__paper::before{
+  content:"";position:absolute;inset:7px;border:1px solid #f4eddf;border-radius:9px;pointer-events:none;
+}
+.letter__salute{position:relative;font-family:"Songti SC","STSong",Georgia,serif;font-size:13px;color:#8a7a62}
+.letter__text{
+  position:relative;margin-top:10px;font-family:"Songti SC","STSong","SimSun",Georgia,serif;
+  font-size:15.5px;line-height:2;color:#3a3226;white-space:pre-wrap;overflow-wrap:break-word;
+  max-height:52vh;overflow:auto;
+}
+.letter__sign{position:relative;margin-top:18px;text-align:right;font-family:"Songti SC","STSong",Georgia,serif;font-size:13px;color:#7c6d58}
+
+.composer{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:14px}
+.composer__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.composer__foot .tiny{flex:1 1 auto;min-width:0}
+.composer__foot .btn{flex:0 0 auto}
+
+/* ---------- 小事 ---------- */
+.todo{
+  display:flex;align-items:flex-start;gap:11px;padding:12px 0;
+  border-bottom:1px solid var(--line-soft);
+}
+.todo:last-child{border-bottom:0}
+.tick{
+  width:19px;height:19px;flex:0 0 auto;margin-top:2px;border-radius:6px;
+  border:1.5px solid #c4d0de;display:flex;align-items:center;justify-content:center;
+  transition:all .15s ease;
+}
+.tick .icon{width:12px;height:12px;opacity:0;transform:scale(.6);transition:all .15s ease}
+.todo.is-done .tick{background:var(--sage-ink);border-color:var(--sage-ink)}
+.todo.is-done .tick .icon{opacity:1;transform:none;color:#fff}
+.todo__t{font-size:14px;line-height:1.6;overflow-wrap:break-word}
+.todo.is-done .todo__t{color:#9aa9ba;text-decoration:line-through;text-decoration-color:#c4d0de}
+.todo__meta{font-size:11px;color:#9aa9ba;margin-top:2px}
+.filters{display:flex;gap:5px;margin-bottom:4px}
+.filter{padding:5px 11px;border-radius:8px;font-size:12px;color:#7b8a9c}
+.filter.is-on{background:#e9eff7;color:var(--blue-deep);font-weight:600}
+
+/* ---------- 相册 ---------- */
+.album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ph{
+  position:relative;border-radius:12px;overflow:hidden;background:#eef1f5;
+  aspect-ratio:1;cursor:pointer;
+}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.ph:hover img{transform:scale(1.04)}
+.ph__note{
+  position:absolute;left:0;right:0;bottom:0;padding:16px 10px 8px;
+  background:linear-gradient(transparent,rgba(20,30,45,.62));
+  color:#fff;font-size:11.5px;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;transition:opacity .2s;
+}
+.ph:hover .ph__note{opacity:1}
+.ph__del{
+  position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;
+  background:rgba(255,255,255,.9);color:#8b6a6d;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;
+}
+.ph:hover .ph__del{opacity:1}
+.ph__del .icon{width:13px;height:13px}
+.ph__edit{
+  position:absolute;bottom:6px;right:6px;padding:3px 9px;border-radius:8px;
+  background:rgba(255,255,255,.93);color:#5b6d82;font-size:11px;
+  opacity:0;transition:opacity .2s;
+}
+.ph:hover .ph__edit{opacity:1}
+.dropzone{
+  border:1.5px dashed #cfdbeb;border-radius:14px;padding:26px;text-align:center;
+  color:#8b9aab;font-size:13px;background:#f8fafc;cursor:pointer;transition:all .18s;
+}
+.dropzone:hover,.dropzone.is-over{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-deep)}
+
+/* ---------- 纪念日 ---------- */
+.anniv{
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;
+  padding:26px;border-radius:var(--r-card);background:var(--paper);border:1px solid var(--line);
+}
+.anniv__num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:64px;line-height:1;letter-spacing:-3px;color:var(--blue-deep);font-weight:600}
+.mile{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.mile::-webkit-scrollbar,.nav::-webkit-scrollbar,.rail::-webkit-scrollbar,.modal::-webkit-scrollbar{display:none;width:0;height:0}
+.nav,.rail,.modal{scrollbar-width:none}
+.mile__item{
+  flex:0 0 auto;min-width:118px;padding:12px;border-radius:12px;
+  background:#f6f8fb;border:1px solid var(--line-soft);
+}
+.mile__d{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;color:var(--blue-deep)}
+.mile__k{font-size:11px;color:#8b9aab;margin-top:1px}
+.mile__item.is-past{background:var(--sage);border-color:#d9e6d9}
+.mile__item.is-past .mile__d{color:var(--sage-ink)}
+
+/* ---------- 申请 ---------- */
+.appr{
+  display:flex;flex-direction:column;gap:11px;padding:16px;border-radius:14px;
+  background:var(--paper);border:1px solid var(--line);
+}
+.appr__top{display:flex;align-items:flex-start;gap:10px}
+.appr__t{font-size:14.5px;font-weight:600;line-height:1.55;flex:1;min-width:0}
+.appr__imgs{display:flex;gap:7px}
+.appr__imgs img{width:62px;height:62px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.appr__reason{font-size:13px;color:#63728a;line-height:1.75;white-space:pre-wrap}
+.appr__acts{display:flex;gap:8px;padding-top:2px}
+.stamp{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;
+  font-size:11px;font-weight:600;letter-spacing:.5px;
+  border:1px solid currentColor;
+}
+.stamp--ok{color:var(--sage-ink);background:#f0f6f0}
+.stamp--no{color:var(--red);background:var(--red-soft)}
+.stamp--wait{color:#9a7f4f;background:#fbf6ec}
+
+/* ---------- 小屋 ---------- */
+.room-wrap{position:relative;border-radius:12px;overflow:hidden;background:#e2e7ee}
+.room-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.room-hud{
+  position:absolute;inset:0;pointer-events:none;
+}
+.hud-cat{position:absolute;pointer-events:auto;cursor:pointer}
+.hud-furn{position:absolute;transform:translateX(-50%);pointer-events:none}
+.bubble{
+  position:absolute;max-width:56%;padding:7px 11px;border-radius:11px;
+  background:var(--paper);border:1px solid var(--line);
+  font-size:12px;line-height:1.5;color:var(--ink-2);
+  box-shadow:0 6px 18px -10px rgba(37,54,76,.5);
+  transform:translateX(-50%);
+  animation:pop .22s ease both;
+}
+@keyframes pop{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+.heart{position:absolute;font-size:15px;color:#c98d92;animation:floatUp .9s ease-out forwards;pointer-events:none}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px) scale(1.05)}}
+.room-foot{display:flex;flex-direction:column;gap:3px;margin-top:12px}
+.room-foot__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.room-foot__name{font-family:"Songti SC","STSong",Georgia,serif;font-size:17px;font-weight:600}
+.room-foot__hint{font-size:11.5px;color:#9aa9ba}
+
+/* 和小猫互动 */
+.pet-acts{display:flex;gap:8px;margin-top:12px}
+.pet-act{
+  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 6px;border-radius:12px;background:#f7f9fc;border:1px solid var(--line-soft);
+  font-size:12.5px;color:var(--ink-2);
+}
+.pet-act:hover{background:var(--blue-soft);border-color:#d8e3f2}
+.pet-act:disabled{opacity:.42;cursor:not-allowed}
+.pet-act__k{font-size:10.5px;color:#9aa9ba;white-space:nowrap}
+.aff{display:flex;align-items:center;gap:9px;margin-top:11px}
+.aff__bar{flex:1;height:6px;border-radius:999px;background:#eef1f5;overflow:hidden}
+.aff__bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#d9c581,#c98d92);transition:width .3s ease}
+.aff__k{font-size:11px;color:#9aa9ba;flex:none}
+
+/* 纪念日条目 */
+.ev{
+  display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-soft);
+}
+.ev:last-child{border-bottom:0;padding-bottom:2px}
+.ev__main{flex:1;min-width:0}
+.ev__t{font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:break-word}
+.ev__m{font-size:11.5px;color:#9aa9ba;margin-top:2px}
+.ev__right{text-align:right;flex:none}
+.ev__n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;line-height:1.1;color:var(--blue-deep)}
+.ev__n.is-today{color:var(--red)}
+.ev__k{font-size:10.5px;color:#9aa9ba}
+.ev__acts{display:flex;flex-direction:column;gap:6px;flex:none;align-items:flex-end}
+.ev__acts .link{font-size:11.5px;color:#b3bfcb}
+
+.point-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px 18px;border-radius:14px;background:var(--paper);border:1px solid var(--line);
+}
+.point-bar__n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;line-height:1.1;color:var(--blue-deep);font-weight:600}
+.point-bar__k{font-size:11.5px;color:#8b9aab}
+
+.rules{display:flex;flex-direction:column}
+.rule{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.rule:last-child{border-bottom:0}
+.rule__n{margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--sage-ink)}
+.rule__cap{font-size:10.5px;color:#a8b4c1}
+
+.shop-list{display:flex;flex-direction:column;gap:9px}
+.shop-item{
+  display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;
+  border:1px solid var(--line-soft);background:#fdfefd;
+}
+.shop-item__art{width:64px;height:64px;flex:0 0 auto;border-radius:9px;background:#f2f5f8;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shop-item__art canvas{max-width:100%;max-height:100%;width:auto;height:auto;image-rendering:pixelated}
+.shop-item__t{font-size:13.5px;font-weight:600}
+.shop-item__d{font-size:11.5px;color:#93a1b1;margin-top:1px}
+.shop-item__p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--blue-deep);white-space:nowrap}
+
+/* ---------- 经期 ---------- */
+.level-list{display:flex;flex-direction:column;gap:7px}
+.level{
+  display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--line-soft);background:#fbfcfd;cursor:pointer;
+}
+.level.is-on{border-color:#bfd0e6;background:var(--blue-soft)}
+.level__radio{
+  width:16px;height:16px;border-radius:50%;border:1.5px solid #c4d0de;flex:0 0 auto;margin-top:3px;
+  display:flex;align-items:center;justify-content:center;
+}
+.level.is-on .level__radio{border-color:var(--blue)}
+.level.is-on .level__radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.level__t{font-size:13.5px;font-weight:600}
+.level__d{font-size:11.5px;color:#8b9aab;margin-top:2px;line-height:1.5}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal__wd{text-align:center;font-size:11px;color:#9aa9ba;padding-bottom:5px}
+.cal__d{
+  height:38px;display:flex;align-items:center;justify-content:center;position:relative;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#8b9aab;
+  border-radius:8px;
+}
+.cal__d.is-month{color:var(--ink)}
+.cal__d.is-period{background:#dceadf;color:#3f5e46;font-weight:600}
+.cal__d.is-pred{border:1px dashed #a9bfdc;background:rgba(231,238,251,.45);color:#6a7f9a}
+.cal__d.is-today{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.cal-legend{display:flex;gap:14px;margin-top:12px;font-size:11px;color:#8b9aab;flex-wrap:wrap}
+.cal-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rec{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.rec:last-child{border-bottom:0}
+
+/* ---------- 弹层 ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(30,42,58,.42);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+  backdrop-filter:blur(2px);
+}
+.overlay.is-open{opacity:1;pointer-events:auto}
+.modal{
+  width:100%;max-width:520px;max-height:86vh;overflow-y:auto;
+  background:var(--paper);border-radius:20px;padding:24px;
+  box-shadow:0 30px 70px -30px rgba(20,30,45,.5);
+  transform:translateY(8px) scale(.99);transition:transform .2s;
+}
+.overlay.is-open .modal{transform:none}
+.modal--wide{max-width:680px}
+.modal__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.modal__title{font-family:"Songti SC","STSong",Georgia,serif;font-size:19px;font-weight:600}
+.modal__close{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8b9aab}
+.modal__close:hover{background:#eff3f8}
+.modal__foot{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(18,26,36,.92);display:none;align-items:center;justify-content:center;padding:32px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:min(92vw,1100px);max-height:86vh;object-fit:contain;border-radius:8px}
+.lightbox__cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#dfe6ee;font-size:13px}
+
+.toast{
+  position:fixed;left:50%;bottom:34px;z-index:90;transform:translate(-50%,14px);
+  padding:11px 20px;border-radius:12px;background:#25364c;color:#fff;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:all .24s ease;white-space:nowrap;max-width:86vw;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:980px){
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .hero__mark{display:none}
+}
+@media (max-width:820px){
+  body{padding-bottom:0}
+  .rail{
+    top:auto;bottom:0;left:0;right:0;width:100%;height:auto;
+    flex-direction:row;align-items:center;gap:0;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--line);
+    overflow-x:auto;overflow-y:hidden;
+  }
+  .rail__brand,.who,.rail__foot,.rail__room{display:none}
+  .nav{flex-direction:row;gap:2px;overflow:visible;width:100%}
+  .nav li{flex:1 1 0;min-width:0}
+  .nav__item{width:100%;flex-direction:column;gap:3px;padding:6px 2px;font-size:9.5px;border-radius:9px;min-width:0}
+  .nav__item .icon{width:19px;height:19px}
+  .nav__badge{margin-left:0;position:absolute;top:2px;right:6px;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 4px}
+  .nav__dot{position:absolute;top:6px;right:10px;margin:0}
+  .stage{margin-left:0;padding:22px 16px 92px}
+  .hero__title{font-size:27px}
+  .hero__num{font-size:44px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .album-grid{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .page-title{font-size:25px}
+  .card{padding:17px;border-radius:15px}
+  .anniv{padding:20px}
+  .anniv__num{font-size:50px}
+  .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .modal{max-height:80vh;padding:20px;border-radius:16px}
+}
+@media (max-width:380px){
+  .stat-grid{grid-template-columns:1fr}
+  .album-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 10.5 12 3.6l8.5 6.9V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>
+    </symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L4 21l1.4-4.7A8.5 8.5 0 1 1 21 12z"/>
+      <path d="M8.5 11h7M8.5 14.5h4.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 12.5l5.2 5.2L20 7"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5"/>
+      <circle cx="8.6" cy="9.6" r="1.7"/>
+      <path d="M4 17l4.8-4.6 3.4 3.2 3-2.7L20 17"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20.2S3.6 15 3.6 9.4A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8.4 2.1c0 5.6-8.4 10.8-8.4 10.8z"/>
+    </symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/>
+      <path d="M9 3.2h6v3.2H9z"/>
+      <path d="M8.8 11.5h6.4M8.8 15h4.4"/>
+    </symbol>
+    <symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.2 9.5 3.4 4l4 2.4a8.6 8.6 0 0 1 9.2 0L20.6 4l-.8 5.5a8.4 8.4 0 1 1-15.6 0z"/>
+      <path d="M9 13.4h.01M15 13.4h.01M11 16.6a1.7 1.7 0 0 0 2 0"/>
+    </symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21v-7.5"/>
+      <path d="M12 13.5c-3 0-5-1.4-5-3.6 0-2.6 2.4-3.9 5-3.9s5 1.3 5 3.9c0 2.2-2 3.6-5 3.6z"/>
+      <path d="M9.5 17.6C7 17.6 5 16.8 5 15.2M14.5 17.6c2.5 0 4.5-.8 4.5-2.4"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4 19.5h16"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 19.5h16"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 5.5 15.5 12 9 18.5"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 4c0 9-5.5 14-13 14H4c0-9 6-14 16-14z"/>
+      <path d="M4 20c2.5-5 6-8.5 11-11"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="gate" id="gate">
+  <div class="gate__card">
+    <svg class="gate__mark" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 50V26"/>
+      <path d="M28 30c-7 0-11.5-3.4-11.5-8.6C16.5 15 21 12 28 12s11.5 3 11.5 9.4C39.5 26.6 35 30 28 30z"/>
+      <path d="M28 12c0-4 2-6.5 5.5-7.5"/>
+      <path d="M22 36c-5 0-9-1.8-9-5.5M34 36c5 0 9-1.8 9-5.5"/>
+    </svg>
+    <h1 class="gate__title">黑猫与鲨鱼</h1>
+    <p class="gate__sub">两个人的空间<br>留言、小事、相册、纪念日、申请、小屋、经期<br>都在这一个只有你们能进的房间里。</p>
+    <div id="gateErr"></div>
+    <a class="gate__btn" id="gateBtn" href="/api/oauth/start">
+      <svg class="zh" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><text x="12" y="17" text-anchor="middle" font-size="14" font-family="'Songti SC',serif" fill="#0084ff">知</text></svg>
+      用知乎账号进入
+    </a>
+    <p class="gate__note">授权后把知乎昵称和头像带进这个房间；<br>留言、小事、清单存在房间里，两个人的账号看到的是同一份。</p>
+  </div>
+</div>
+
+<div class="app">
+  <nav class="rail" aria-label="主导航">
+    <div class="rail__brand">
+      <svg class="rail__mark" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28 50V26"/>
+        <path d="M28 30c-7 0-11.5-3.4-11.5-8.6C16.5 15 21 12 28 12s11.5 3 11.5 9.4C39.5 26.6 35 30 28 30z"/>
+        <path d="M28 12c0-4 2-6.5 5.5-7.5"/>
+        <path d="M22 36c-5 0-9-1.8-9-5.5M34 36c5 0 9-1.8 9-5.5"/>
+      </svg>
+      <div>
+        <div class="rail__name">两个人的空间</div>
+        <div class="rail__sub">shared room</div>
+      </div>
+    </div>
+
+    <div class="rail__me" id="railMe" hidden>
+      <img id="railAvatar" alt="">
+      <div class="rail__me-txt">
+        <b id="railName">知乎用户</b>
+        <span>知乎账号登录</span>
+      </div>
+    </div>
+
+    <div class="rail__room" id="railRoom" hidden>
+      <div class="rail__room-top">
+        <span class="rail__room-label">房间</span>
+        <b class="rail__room-code" id="railRoomCode">------</b>
+      </div>
+      <div class="rail__room-sub" id="railRoomSub">正在连接……</div>
+      <div class="rail__room-acts">
+        <button class="chip" id="btnInvite">复制邀请链接</button>
+        <button class="chip" id="btnJoin">换房间</button>
+      </div>
+    </div>
+
+    <div class="who">
+      <div class="who__label">当前身份</div>
+      <div class="who__row" id="whoRow">
+        <button class="who__btn is-on" data-role="me">我</button>
+        <button class="who__btn" data-role="ta">TA</button>
+      </div>
+    </div>
+
+    <ul class="nav" id="nav"></ul>
+
+    <div class="rail__foot">
+      <button class="foot-btn" id="btnExport"><svg class="icon"><use href="#i-download"/></svg>导出备份</button>
+      <button class="foot-btn" id="btnImport"><svg class="icon"><use href="#i-upload"/></svg>导入备份</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </nav>
+
+  <main class="stage"><div class="stage__inner" id="stage"></div></main>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt=""><div class="lightbox__cap" id="lightboxCap"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="pickFiles" accept="image/*" multiple hidden>
+
+<script>
+'use strict';
+/* ============================================================
+   1. 基础工具
+   ============================================================ */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad2 = (n) => String(n).padStart(2, '0');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function fmtDay(ts) {
+  const d = new Date(ts);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fmtWhen(ts) {
+  if (!ts) return '';
+  const now = new Date();
+  const d = new Date(ts);
+  const sameDay = now.toDateString() === d.toDateString();
+  if (sameDay) return '今天 ' + fmtTime(ts);
+  const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (yest.toDateString() === d.toDateString()) return '昨天 ' + fmtTime(ts);
+  if (now.getFullYear() === d.getFullYear()) return fmtDay(ts) + ' ' + fmtTime(ts);
+  return fmtDate(ts) + ' ' + fmtTime(ts);
+}
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function daySerial(str) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(str || ''));
+  if (!m) return NaN;
+  return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+}
+function strOfSerial(serial) {
+  const d = new Date(serial * 86400000);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+const daysBetween = (a, b) => daySerial(b) - daySerial(a);
+function addDaysStr(str, n) {
+  const s = daySerial(str);
+  return Number.isFinite(s) ? strOfSerial(s + n) : str;
+}
+
+/* ============================================================
+   2. 数据层
+   ============================================================ */
+// 服务端在 <head> 里注入当前会话的知乎身份，这里同步读取，避免异步取数导致首屏闪一下。
+const ZHIHU = (window.__ZHIHU__ && typeof window.__ZHIHU__ === 'object')
+  ? window.__ZHIHU__
+  : { authorized: false, profile: null };
+const STORE_KEY = ZHIHU.authorized && ZHIHU.profile && ZHIHU.profile.url
+  ? 'lianggeren.space.v2::' + String(ZHIHU.profile.url).replace(/^https?:\/\/[^/]+\//, '')
+  : 'lianggeren.space.v2';
+
+const POINT_RULES = [
+  { key: 'message', label: '每日留言', value: 10, limit: 1, hint: '每天第一条留言' },
+  { key: 'todo', label: '完成一件小事', value: 30, limit: 3, hint: '把计划做的事划掉' },
+  { key: 'photo', label: '上传相片', value: 5, limit: 10, hint: '每张 5 分' },
+  { key: 'approval', label: '写一张申请', value: 15, limit: 1, hint: '向对方提一个请求' },
+  { key: 'visit', label: '回家看看猫', value: 5, limit: 1, hint: '每天第一次进屋' }
+];
+
+const FURNITURE = [
+  { id: 'scratcher', name: '瓦楞猫抓板', price: 60, slot: 'corner', note: '随手磨爪子，沙发就保住了', w: 24, h: 16 },
+  { id: 'dried-flower', name: '干花挂饰', price: 80, slot: 'wall', note: '把花束倒挂起来留住', w: 16, h: 28 },
+  { id: 'bowl', name: '陶瓷食盆', price: 90, slot: 'corner', note: '陶土烧的小碗，装了粮', w: 18, h: 10 },
+  { id: 'mat', name: '草编圆垫', price: 120, slot: 'rug', note: '夏天趴着凉快', w: 36, h: 12 },
+  { id: 'pot', name: '陶罐插枝', price: 130, slot: 'corner', note: '一罐不会枯的枝', w: 16, h: 20 },
+  { id: 'window', name: '月夜小窗', price: 160, slot: 'wall', note: '夜里能看见外面的月亮', w: 22, h: 26 },
+  { id: 'rug', name: '靛蓝毛毯', price: 180, slot: 'rug', note: '踩上去陷进去那种', w: 44, h: 14 },
+  { id: 'shelf', name: '木隔板', price: 200, slot: 'wall', note: '放几本书和一盆小绿', w: 26, h: 14 },
+  { id: 'catbed', name: '编织猫窝', price: 260, slot: 'floor', note: '它可能更喜欢纸箱', w: 34, h: 20 },
+  { id: 'lamp', name: '落地灯', price: 320, slot: 'floor', note: '晚上会亮一小圈光', w: 16, h: 40 },
+  { id: 'sofa', name: '双人小沙发', price: 420, slot: 'floor', note: '刚好坐得下两个人', w: 48, h: 26 },
+  { id: 'tower', name: '木质猫爬架', price: 680, slot: 'floor', note: '三层，最高那层是它的王座', w: 32, h: 42 }
+];
+
+const SLOTS = {
+  wallLeft: { x: 46, y: 58, type: 'wall', label: '墙面 · 左' },
+  wallRight: { x: 114, y: 58, type: 'wall', label: '墙面 · 右' },
+  floorLeft: { x: 42, y: 97, type: 'floor', label: '地面 · 左' },
+  floorRight: { x: 118, y: 97, type: 'floor', label: '地面 · 右' },
+  rug: { x: 80, y: 113, type: 'rug', label: '地毯' },
+  corner: { x: 22, y: 114, type: 'corner', label: '墙角' }
+};
+
+const PERIOD_LEVELS = [
+  { value: 0, label: '完全不共享', note: '对方看不到任何经期信息' },
+  { value: 1, label: '只显示近期关心', note: '只给一句温和的关怀提示' },
+  { value: 2, label: '显示预计日期', note: '能看到预计区间，不含症状与备注' },
+  { value: 3, label: '完全开放', note: '对方可以点进日历看到共享的经期日' }
+];
+
+// 新房间就是空的：没有预设的留言、相片、小事和纪念日。
+// 只保留运行必须的字段，以及一个空钱包——猫粮要靠自己做的事赚。
+function seed() {
+  return {
+    version: 2,
+    role: 'me',
+    couple: { startDate: null, meName: '', taName: '' },
+    messages: [],
+    todos: [],
+    photos: [],
+    approvals: [],
+    events: [],
+    pet: { name: '', points: 0, owned: [], placed: {}, earn: {}, affection: 0, lastFedAt: 0, lastPlayedAt: 0, lastPettedAt: 0 },
+    period: { shareLevel: 1, records: [] },
+    ui: { todoFilter: 'all' },
+    reading: []
+  };
+}
+
+let state = (function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return normalize(seed());
+    const parsed = JSON.parse(raw);
+    const base = seed();
+    return normalize(Object.assign(base, parsed, {
+      couple: Object.assign(base.couple, parsed.couple || {}),
+      pet: Object.assign(base.pet, parsed.pet || {}),
+      period: Object.assign(base.period, parsed.period || {}),
+      ui: Object.assign(base.ui, parsed.ui || {})
+    }));
+  } catch (e) {
+    console.warn('[space] 读取本地数据失败，改用初始数据', e);
+    return seed();
+  }
+})();
+
+// 把可能被备份文件改坏的字段拉回可用形状，避免某条脏数据让整页崩掉
+function normalize(s) {
+  if (!s || typeof s !== 'object') return seed();
+  if (!Array.isArray(s.messages)) s.messages = [];
+  if (!Array.isArray(s.todos)) s.todos = [];
+  if (!Array.isArray(s.photos)) s.photos = [];
+  if (!Array.isArray(s.approvals)) s.approvals = [];
+  if (!s.couple || typeof s.couple !== 'object') s.couple = { startDate: null, meName: '', taName: '' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.couple.startDate || '')) s.couple.startDate = null;
+  if (typeof s.couple.meName !== 'string') s.couple.meName = '';
+  if (typeof s.couple.taName !== 'string') s.couple.taName = '';
+  if (!Array.isArray(s.events)) s.events = [];
+  s.events = s.events.filter((e) => e && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.date || ''));
+  if (!s.pet || typeof s.pet !== 'object') s.pet = { name: '', points: 0, owned: [], placed: {}, earn: {}, affection: 0 };
+  if (!Array.isArray(s.pet.owned)) s.pet.owned = [];
+  if (!s.pet.placed || typeof s.pet.placed !== 'object') s.pet.placed = {};
+  if (!s.pet.earn || typeof s.pet.earn !== 'object') s.pet.earn = {};
+  if (typeof s.pet.points !== 'number' || !isFinite(s.pet.points)) s.pet.points = 0;
+  if (typeof s.pet.affection !== 'number' || !isFinite(s.pet.affection)) s.pet.affection = 0;
+  s.pet.affection = clamp(Math.round(s.pet.affection), 0, 100);
+  if (typeof s.pet.lastFedAt !== 'number') s.pet.lastFedAt = 0;
+  if (typeof s.pet.lastPlayedAt !== 'number') s.pet.lastPlayedAt = 0;
+  if (typeof s.pet.lastPettedAt !== 'number') s.pet.lastPettedAt = 0;
+  if (!s.period || typeof s.period !== 'object') s.period = { shareLevel: 1, records: [] };
+  if (!Array.isArray(s.period.records)) s.period.records = [];
+  if (![0, 1, 2, 3].includes(s.period.shareLevel)) s.period.shareLevel = 1;
+  s.period.records = s.period.records.filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.startDate || ''));
+  if (!s.ui || typeof s.ui !== 'object') s.ui = {};
+  if (!['all', 'open', 'done'].includes(s.ui.todoFilter)) s.ui.todoFilter = 'all';
+  if (!Array.isArray(s.reading)) s.reading = [];
+  s.reading = s.reading.filter((r) => r && (r.title || r.url));
+  if (s.role !== 'me' && s.role !== 'ta') s.role = 'me';
+  return s;
+}
+
+let saveTimer = null;
+function save(immediate) {
+  clearTimeout(saveTimer);
+  const run = () => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast('本地空间满了，建议导出备份后删掉一些照片');
+      console.error('[space] 保存失败', e);
+    }
+    queuePush();
+  };
+  if (immediate) run(); else saveTimer = setTimeout(run, 120);
+}
+
+function storageSize() {
+  try { return new Blob([localStorage.getItem(STORE_KEY) || '']).size; } catch (e) { return 0; }
+}
+
+/* ============================================================
+   2.5 房间同步：一份 state 存在服务器的 SQLite 里
+   ------------------------------------------------------------
+   两个人的浏览器轮询同一个 rev，谁改了谁推上去。
+   相片是 base64，体积太大，这一版不参与同步，留在本机。
+   ============================================================ */
+const SPACE = { room: null, me: null, members: [], rev: null, ready: false, roleApplied: false, error: '' };
+
+// 上传前剥掉只属于本机的东西：视角 role、界面偏好。
+// 相片本身只留服务器地址，所以可以整份同步。
+function localSnapshot() {
+  const copy = JSON.parse(JSON.stringify(state));
+  delete copy.role;
+  delete copy.ui;
+  return copy;
+}
+
+let pushTimer = null;
+let pushing = false;
+let pushPending = false;
+
+function queuePush() {
+  if (!SPACE.ready) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushNow, 400);
+}
+
+async function pushNow() {
+  if (!SPACE.ready) return;
+  if (pushing) { pushPending = true; return; }
+  pushing = true;
+  try {
+    const res = await fetch('/api/space/state', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ baseRev: SPACE.rev, data: localSnapshot() })
+    });
+    const data = await res.json();
+    if (res.status === 409) {
+      adoptRemote(data);
+      toast('对方也刚改过，已经对齐到最新');
+    } else if (!data.ok) {
+      if (data.error && data.error.code === 'LOGIN_REQUIRED') SPACE.ready = false;
+    } else {
+      // 写入成功：rev 前进，顺手刷新一下房间卡（对方可能刚好加入了）。
+      applyMembers(data);
+      renderRoomCard();
+    }
+  } catch (e) {
+    // 断网了就先留在本地，下次轮询或改动会再推
+  } finally {
+    pushing = false;
+    if (pushPending) { pushPending = false; queuePush(); }
+  }
+}
+
+function applyMembers(payload) {
+  SPACE.room = payload.room || SPACE.room;
+  SPACE.me = payload.me || SPACE.me;
+  SPACE.members = payload.members || [];
+  SPACE.rev = payload.rev;
+  if (!SPACE.roleApplied && SPACE.me && SPACE.me.role) {
+    state.role = SPACE.me.role;
+    SPACE.roleApplied = true;
+  }
+}
+
+// 服务器版本覆盖本地（视角和界面偏好保留本机）。
+function adoptRemote(payload) {
+  if (!payload || !payload.room) return;
+  applyMembers(payload);
+  if (payload.data) {
+    const role = state.role;
+    const ui = state.ui;
+    state = normalize(Object.assign({}, payload.data, { role: role, ui: ui }));
+  }
+  renderRoomCard();
+  if (isEditing()) return;
+  render({ keepScroll: true });
+}
+
+function isEditing() {
+  const el = document.activeElement;
+  const typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  const modalOpen = $('#overlay') && $('#overlay').classList.contains('is-open');
+  return Boolean(typing || modalOpen);
+}
+
+function partnerMember() {
+  if (!SPACE.me) return null;
+  return SPACE.members.filter((m) => m.role !== SPACE.me.role)[0] || null;
+}
+
+function renderRoomCard() {
+  const card = $('#railRoom');
+  if (!card || !SPACE.room) return;
+  card.hidden = false;
+  $('#railRoomCode').textContent = SPACE.room.code;
+  const partner = partnerMember();
+  $('#railRoomSub').textContent = SPACE.error
+    ? SPACE.error
+    : (partner ? (partner.name || 'TA') + ' 也在房间里' : '还差一个人 · 把邀请链接发给 TA');
+}
+
+function inviteLink() {
+  if (!SPACE.room) return '';
+  return location.origin + '/?join=' + SPACE.room.code;
+}
+
+async function syncNow() {
+  try {
+    const res = await fetch('/api/space/state', { credentials: 'same-origin' });
+    const data = await res.json();
+    if (!data.ok) {
+      SPACE.error = (data.error && data.error.message) || '同步失败';
+      return;
+    }
+    SPACE.ready = true;
+    SPACE.error = '';
+    if (data.data) {
+      adoptRemote(data);
+    } else {
+      applyMembers(data);
+      renderRoomCard();
+      await pushNow();
+      if (!isEditing()) render({ keepScroll: true });
+    }
+  } catch (e) {
+    SPACE.error = '连接服务器失败，稍后自动重试';
+  }
+}
+
+async function pollSpace() {
+  if (!SPACE.ready || document.hidden || isEditing() || pushing) return;
+  try {
+    // 房间还是空的说明首次上传没成功（断网/刚授权），继续推。
+    if (SPACE.rev === 0) { await pushNow(); return; }
+    const res = await fetch('/api/space/state?since=' + SPACE.rev, { credentials: 'same-origin' });
+    const data = await res.json();
+    if (data.ok && data.changed) adoptRemote(data);
+  } catch (e) { /* 下一轮再试 */ }
+}
+
+async function joinRoom(code) {
+  if (!code) return false;
+  try {
+    const res = await fetch('/api/space/join', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      toast((data.error && data.error.message) || '加入失败');
+      return false;
+    }
+    SPACE.roleApplied = false;
+    adoptRemote(data);
+    try { sessionStorage.removeItem('lianggeren.pendingJoin'); } catch (e) { /* 忽略 */ }
+    toast('已经进到同一个房间了');
+    return true;
+  } catch (e) {
+    toast('加入失败，检查一下网络');
+    return false;
+  }
+}
+
+function askJoin() {
+  openModal(
+    '<div class="modal__head"><div><div class="eyebrow">JOIN A ROOM</div><h3 class="modal__title">用房间码进去</h3></div></div>' +
+    '<div class="hint">输入对方发给你的六位码，进来之后你们看的就是同一份内容。</div>' +
+    '<input class="input" id="joinCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:.16em;font-size:17px;text-align:center">' +
+    '<div class="row" style="margin-top:16px;gap:8px">' +
+      '<button class="btn btn--primary" style="flex:1" data-act="joinConfirm">进房间</button>' +
+      '<button class="btn btn--outline" data-act="closeModal">算了</button>' +
+    '</div>'
+  );
+  const input = $('#joinCode');
+  if (input) {
+    input.focus();
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ACTIONS.joinConfirm(); });
+  }
+}
+
+async function copyInviteLink() {
+  const link = inviteLink();
+  if (!link) { toast('房间还没连上'); return; }
+  try {
+    await navigator.clipboard.writeText(link);
+    toast('邀请链接已复制，发给 TA 就行');
+  } catch (e) {
+    // 没有剪贴板权限时退化成让对方自己复制
+    openModal(
+      '<div class="modal__head"><div><div class="eyebrow">INVITE</div><h3 class="modal__title">把这个链接发给 TA</h3></div></div>' +
+      '<div class="hint">TA 打开它、用知乎登录，就会进到你现在的房间。</div>' +
+      '<div class="input" style="margin-top:12px;word-break:break-all;user-select:all">' + esc(link) + '</div>' +
+      '<div class="row" style="margin-top:16px"><button class="btn btn--outline" style="flex:1" data-act="closeModal">关掉</button></div>'
+    );
+  }
+}
+
+// 授权会跳走再跳回，query 会丢，先把邀请码存进 sessionStorage。
+function takePendingJoin() {
+  let code = '';
+  try {
+    const fromQuery = new URLSearchParams(location.search).get('join');
+    if (fromQuery) code = fromQuery.trim().toUpperCase();
+    if (code) sessionStorage.setItem('lianggeren.pendingJoin', code);
+    else code = sessionStorage.getItem('lianggeren.pendingJoin') || '';
+  } catch (e) { /* 隐私模式没有 sessionStorage，忽略 */ }
+  return code;
+}
+
+
+/* ============================================================
+   3. 通用 UI
+   ============================================================ */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-on'), 2400);
+}
+
+let modalCloser = null;
+function openModal(html, opts) {
+  const overlay = $('#overlay');
+  const modal = $('#modal');
+  modal.className = 'modal' + (opts && opts.wide ? ' modal--wide' : '');
+  modal.innerHTML = html;
+  overlay.classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+  modalCloser = () => {
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+    modalCloser = null;
+  };
+  return modalCloser;
+}
+function closeModal() { if (modalCloser) modalCloser(); }
+
+function openLightbox(src, cap) {
+  $('#lightboxImg').src = src;
+  $('#lightboxCap').textContent = cap || '';
+  $('#lightbox').classList.add('is-open');
+}
+
+/* ============================================================
+   4. 像素绘图（房间 / 猫 / 家具）
+   全部逐像素绘制，最近邻放大，硬边无抗锯齿。
+   ============================================================ */
+const PAL = {
+  fur: '#2b2b33', furDark: '#1a1a20', furLight: '#3a3a44',
+  eye: '#d8c06a', nose: '#c98d92', inner: '#8f5f66', whisk: '#60606c',
+  outline: '#22232b',
+  wall: '#f1e8db', floor: '#e2e7ee', base: '#cfc4b2', grain: '#d6dde6',
+  wood: '#c9a97a', woodDark: '#a4855a', woodLight: '#e0c79b',
+  cream: '#f6efe2', blue: '#b6c6dc', blueDeep: '#7d93b4',
+  sage: '#b9c9b6', terra: '#cf9d80', ink: '#3a3f4a', shadow: '#c9d0da'
+};
+
+class Px {
+  constructor(w, h) { this.w = w; this.h = h; this.d = new Array(w * h).fill(null); }
+  set(x, y, c) {
+    x = Math.round(x); y = Math.round(y);
+    if (!c || x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    this.d[y * this.w + x] = c;
+  }
+  get(x, y) {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null;
+    return this.d[y * this.w + x];
+  }
+  rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); }
+  ell(cx, cy, rx, ry, c) {
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+      if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1.05) this.set(cx + x, cy + y, c);
+    }
+  }
+  halfEll(cx, cy, rx, ry, c, dir) {
+    for (let y = -ry; y <= ry; y++) {
+      if (dir === 'up' && y > 0) continue;
+      if (dir === 'down' && y < 0) continue;
+      for (let x = -rx; x <= rx; x++) {
+        if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1.05) this.set(cx + x, cy + y, c);
+      }
+    }
+  }
+  line(x0, y0, x1, y1, c, thick) {
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    const t = thick || 1;
+    while (true) {
+      if (t === 1) this.set(x0, y0, c);
+      else { for (let j = 0; j < t; j++) for (let i = 0; i < t; i++) this.set(x0 + i, y0 + j, c); }
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx) { err += dx; y0 += sy; }
+    }
+  }
+  tri(p1, p2, p3, c) {
+    const minX = Math.min(p1[0], p2[0], p3[0]), maxX = Math.max(p1[0], p2[0], p3[0]);
+    const minY = Math.min(p1[1], p2[1], p3[1]), maxY = Math.max(p1[1], p2[1], p3[1]);
+    const sign = (a, b, p) => (a[0] - p[0]) * (b[1] - p[1]) - (b[0] - p[0]) * (a[1] - p[1]);
+    for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
+      const p = [x, y];
+      const d1 = sign(p1, p2, p), d2 = sign(p2, p3, p), d3 = sign(p3, p1, p);
+      const neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+      if (!(neg && pos)) this.set(x, y, c);
+    }
+  }
+  // 外描边：只染「空像素且四邻有内容」的位置，不覆盖主体
+  stroke(c) {
+    const copy = this.d.slice();
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      if (copy[y * this.w + x]) continue;
+      const near = (x > 0 && copy[y * this.w + x - 1]) || (x < this.w - 1 && copy[y * this.w + x + 1]) ||
+        (y > 0 && copy[(y - 1) * this.w + x]) || (y < this.h - 1 && copy[(y + 1) * this.w + x]);
+      if (near) this.d[y * this.w + x] = c;
+    }
+    return this;
+  }
+  toCanvas(scale) {
+    const s = scale || 1;
+    // 先画在原始逻辑像素的小画布上，再整体放大。
+    // putImageData 不做缩放，直接放到大画布上只会占左上角一小块。
+    const small = document.createElement('canvas');
+    small.width = this.w; small.height = this.h;
+    const sctx = small.getContext('2d');
+    const img = sctx.createImageData(this.w, this.h);
+    for (let i = 0; i < this.d.length; i++) {
+      const hex = this.d[i];
+      if (!hex) continue;
+      const rgb = hexToRgb(hex);
+      img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    if (s === 1) return small;
+    const out = document.createElement('canvas');
+    out.width = this.w * s; out.height = this.h * s;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(small, 0, 0, out.width, out.height);
+    return out;
+  }
+}
+
+const rgbCache = {};
+function hexToRgb(hex) {
+  if (rgbCache[hex]) return rgbCache[hex];
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  const n = parseInt(h, 16);
+  const out = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  rgbCache[hex] = out;
+  return out;
+}
+
+/* ---------- 房间背景 160×120 ---------- */
+function drawRoom() {
+  const c = new Px(160, 120);
+  c.rect(0, 0, 160, 78, PAL.wall);
+  // 墙面极淡的横向肌理，别做得像百叶窗
+  for (let y = 14; y < 74; y += 14) c.rect(0, y, 160, 1, '#efe7da');
+  c.rect(0, 76, 160, 4, PAL.base);
+  c.rect(0, 80, 160, 40, PAL.floor);
+  // 地板：纵向木条 + 一处接缝
+  for (let x = 10; x < 160; x += 23) {
+    c.rect(x, 82, 1, 38, '#dde3eb');
+    c.rect(x + 11, 96, 1, 20, '#e0e6ee');
+  }
+  c.rect(0, 88, 160, 1, '#dde3eb');
+  // 地面与墙脚的交界阴影
+  c.rect(0, 80, 160, 1, '#c3ccd7');
+  return c;
+}
+
+/* ---------- 黑猫 50×46 ---------- */
+function drawCat(pose, frame) {
+  const c = new Px(50, 46);
+  const F = PAL.fur, D = PAL.furDark;
+  const f = frame || 0;
+  const breathe = f % 2 === 0 ? 0 : 1;
+
+  if (pose === 'sleep') {
+    // 侧躺：身体扁平，头靠在左边
+    c.halfEll(28, 44, 18, 8 + breathe, F, 'up');
+    c.halfEll(28, 44, 13, 6, PAL.furLight, 'up');
+    c.ell(14, 39, 7, 6, F);
+    // 耳朵
+    c.tri([10, 34], [11, 30], [14, 34], F);
+    c.tri([17, 33], [20, 29], [21, 34], F);
+    // 闭眼
+    c.rect(10, 39, 3, 1, D);
+    c.rect(16, 39, 3, 1, D);
+    c.rect(13, 42, 2, 1, PAL.nose);
+    // 尾巴绕到前面
+    c.line(38, 43, 43, 40, F, 3);
+    c.line(43, 40, 44, 35, F, 2);
+  } else if (pose === 'walk') {
+    // 侧身朝右，四条腿按帧抬落
+    c.ell(24, 31, 14, 8, F);
+    c.ell(24, 29, 11, 5, PAL.furLight);
+    c.ell(37, 24, 8, 7, F);
+    // 耳朵
+    c.tri([34, 19], [36, 14], [39, 19], F);
+    c.tri([40, 19], [43, 15], [44, 20], F);
+    // 眼睛
+    c.rect(38, 23, 2, 2, PAL.eye);
+    c.rect(39, 23, 1, 2, D);
+    c.rect(45, 26, 1, 1, PAL.nose);
+    // 腿：相位 0..3
+    const phases = [[0, 2, 1, 3], [1, 0, 2, 3], [2, 1, 3, 0], [3, 2, 0, 1]][f % 4];
+    const legs = [15, 21, 29, 35];
+    legs.forEach((x, i) => {
+      const lift = phases[i] % 2 === 0 ? 0 : 3;
+      c.rect(x, 37, 2, 8 - lift, D);
+      c.rect(x, 45 - lift, 3, 1, '#14141a');
+    });
+    // 尾巴
+    c.line(11, 30, 6, 24, F, 2);
+    c.line(6, 24, 7, 19, F, 2);
+    c.stroke(PAL.outline);
+    return c;
+  } else {
+    // 坐姿（idle / happy / sad 共用）
+    const sad = pose === 'sad';
+    const happy = pose === 'happy';
+    // 尾巴先画，压在最底层
+    if (happy) {
+      c.line(37, 43, 41, 33, F, 3);
+      c.line(41, 33, 42, 22, F, 2);
+      c.line(42, 22, 39, 18, F, 2);
+    } else if (sad) {
+      c.line(36, 43, 41, 44, F, 3);
+      c.line(41, 44, 44, 43, F, 2);
+    } else {
+      c.line(37, 43, 43, 40, F, 3);
+      c.line(43, 40, 45, 34, F, 2);
+    }
+    // 身体
+    c.halfEll(24, 45, 13, 17 - breathe, F, 'up');
+    c.halfEll(24, 45, 8, 12, PAL.furLight, 'up');
+    // 前爪
+    c.ell(18, 44, 4, 2, D);
+    c.ell(30, 44, 4, 2, D);
+    // 头
+    c.ell(24, 25 + breathe, 11, 9, F);
+    // 耳朵：伤心的向下塌
+    if (sad) {
+      c.tri([13, 20], [12, 26], [19, 17], F);
+      c.tri([35, 20], [36, 26], [29, 17], F);
+      c.tri([14, 21], [14, 24], [17, 19], PAL.inner);
+      c.tri([34, 21], [34, 24], [31, 19], PAL.inner);
+    } else {
+      c.tri([14, 19], [16, 10], [21, 18], F);
+      c.tri([34, 19], [32, 10], [27, 18], F);
+      c.tri([16, 18], [17, 13], [20, 18], PAL.inner);
+      c.tri([32, 18], [31, 13], [28, 18], PAL.inner);
+    }
+    const ey = 25 + breathe;
+    if (happy) {
+      // ^ ^ 眼睛
+      c.rect(17, ey, 1, 1, PAL.eye); c.rect(18, ey - 1, 1, 1, PAL.eye); c.rect(19, ey, 1, 1, PAL.eye);
+      c.rect(18, ey - 2, 1, 1, PAL.eye); c.rect(19, ey - 2, 1, 1, PAL.eye); c.rect(20, ey - 1, 1, 1, PAL.eye);
+      c.rect(27, ey, 1, 1, PAL.eye); c.rect(28, ey - 2, 1, 1, PAL.eye); c.rect(29, ey - 1, 1, 1, PAL.eye);
+      c.rect(30, ey, 1, 1, PAL.eye); c.rect(31, ey - 1, 1, 1, PAL.eye);
+      // 腮红
+      c.ell(15, ey + 4, 3, 2, '#e3aeb2');
+      c.ell(33, ey + 4, 3, 2, '#e3aeb2');
+      // 张嘴
+      c.ell(24, ey + 5, 4, 3, '#8f4a52');
+      c.ell(24, ey + 6, 2, 1, '#dd939b');
+    } else if (sad) {
+      c.rect(17, ey, 4, 1, PAL.eye);
+      c.rect(27, ey, 4, 1, PAL.eye);
+      c.rect(20, ey + 1, 1, 1, '#3c3c46');
+      c.rect(29, ey + 1, 1, 1, '#3c3c46');
+      // 嘴角向下
+      c.rect(23, ey + 6, 1, 1, PAL.nose);
+      c.line(23, ey + 7, 21, ey + 8, PAL.furLight);
+      c.line(25, ey + 7, 27, ey + 8, PAL.furLight);
+    } else {
+      c.ell(19, ey, 2, 3, PAL.eye);
+      c.ell(29, ey, 2, 3, PAL.eye);
+      c.rect(19, ey - 1, 1, 3, D);
+      c.rect(29, ey - 1, 1, 3, D);
+      c.rect(24, ey + 3, 2, 1, PAL.nose);
+      c.line(24, ey + 4, 22, ey + 5, PAL.furLight);
+      c.line(25, ey + 4, 27, ey + 5, PAL.furLight);
+    }
+    // 胡须
+    c.rect(11, ey + 3, 4, 1, PAL.whisk);
+    c.rect(11, ey + 5, 4, 1, PAL.whisk);
+    c.rect(35, ey + 3, 4, 1, PAL.whisk);
+    c.rect(35, ey + 5, 4, 1, PAL.whisk);
+  }
+  return c.stroke(PAL.outline);
+}
+
+/* ---------- 家具 ---------- */
+const FURN_DRAW = {
+  window() {
+    const c = new Px(22, 26);
+    c.rect(1, 1, 20, 24, PAL.woodDark);
+    c.rect(2, 2, 18, 22, '#2f3f57');
+    // 夜空渐变格
+    c.rect(2, 2, 18, 8, '#3a4c66');
+    c.rect(2, 10, 18, 7, '#2f3f57');
+    c.rect(2, 17, 18, 7, '#283749');
+    // 月亮
+    c.ell(14, 8, 4, 4, '#f2e7c9');
+    c.ell(16, 7, 3, 3, '#2f3f57');
+    // 星
+    c.rect(5, 6, 1, 1, '#e6dfc4');
+    c.rect(7, 13, 1, 1, '#e6dfc4');
+    c.rect(18, 16, 1, 1, '#e6dfc4');
+    // 窗棂
+    c.rect(10, 2, 1, 22, PAL.woodDark);
+    c.rect(2, 12, 18, 1, PAL.woodDark);
+    // 窗台
+    c.rect(0, 24, 22, 2, PAL.woodLight);
+    return c.stroke(PAL.outline);
+  },
+  'dried-flower'() {
+    const c = new Px(16, 28);
+    // 吊绳
+    c.rect(7, 0, 2, 5, '#8d7f6a');
+    c.line(4, 5, 12, 5, '#8d7f6a');
+    // 几支倒挂的干花
+    const stems = [[3, 6, 2, 24], [7, 5, 7, 26], [12, 6, 13, 23]];
+    stems.forEach(([x0, y0, x1, y1]) => c.line(x0, y0, x1, y1, '#a89a7c'));
+    // 花头
+    c.ell(2, 24, 3, 3, '#cbb08a');
+    c.ell(7, 26, 3, 4, '#b9a37e');
+    c.ell(13, 23, 3, 3, '#d4bf9b');
+    // 系绳
+    c.rect(4, 16, 8, 2, '#97694f');
+    return c.stroke(PAL.outline);
+  },
+  shelf() {
+    const c = new Px(26, 14);
+    c.rect(0, 10, 26, 3, PAL.wood);
+    c.rect(0, 12, 26, 1, PAL.woodDark);
+    // 书
+    c.rect(3, 5, 3, 5, '#8fa3bd');
+    c.rect(7, 4, 3, 6, '#c08a72');
+    c.rect(11, 6, 12, 1, '#d7d2c4');
+    c.rect(11, 8, 12, 1, '#d7d2c4');
+    // 小盆栽
+    c.rect(18, 6, 5, 4, '#b98d6e');
+    c.ell(20, 5, 3, 2, PAL.sage);
+    c.ell(21, 3, 2, 2, '#9fb79c');
+    // 托架
+    c.rect(2, 13, 1, 1, PAL.woodDark);
+    c.rect(23, 13, 1, 1, PAL.woodDark);
+    return c.stroke(PAL.outline);
+  },
+  rug() {
+    const c = new Px(44, 14);
+    c.ell(22, 8, 21, 6, '#8ea3c4');
+    c.ell(22, 8, 18, 5, '#a4b6d2');
+    // 编织纹
+    for (let x = 6; x < 40; x += 4) c.rect(x, 4, 1, 8, '#93a8c6');
+    c.rect(4, 12, 36, 1, '#7f95b6');
+    return c.stroke(PAL.outline);
+  },
+  mat() {
+    const c = new Px(36, 12);
+    c.ell(18, 6, 17, 5, '#d9c39a');
+    c.ell(18, 6, 13, 3, '#e6d4b0');
+    for (let x = 6; x < 31; x += 3) c.rect(x, 3, 1, 6, '#c8ae84');
+    return c.stroke(PAL.outline);
+  },
+  catbed() {
+    const c = new Px(34, 20);
+    c.ell(17, 14, 16, 6, '#cbb08c');
+    c.ell(17, 12, 14, 5, '#e2cda8');
+    c.ell(17, 12, 10, 3, '#f0e2c6');
+    // 编织
+    for (let x = 4; x < 31; x += 3) c.rect(x, 10, 1, 5, '#d3bb95');
+    c.ell(17, 11, 6, 2, '#b9c9b6');
+    return c.stroke(PAL.outline);
+  },
+  lamp() {
+    const c = new Px(16, 40);
+    c.rect(6, 18, 2, 18, '#8f8981');
+    c.ell(7, 38, 6, 2, '#7d776f');
+    // 灯罩
+    c.tri([1, 18], [14, 18], [10, 7], '#e6cf9e');
+    c.tri([3, 17], [12, 17], [10, 8], '#f6e6c2');
+    c.rect(9, 7, 2, 1, '#c8ab74');
+    // 灯口的一小段暖光
+    c.rect(6, 18, 3, 1, '#f0d79b');
+    c.ell(7, 19, 5, 1, '#f6e7c4');
+    return c.stroke(PAL.outline);
+  },
+  sofa() {
+    const c = new Px(48, 26);
+    // 靠背
+    c.rect(3, 4, 42, 10, '#9fb3ce');
+    c.rect(5, 6, 38, 7, '#b3c4da');
+    c.rect(3, 4, 42, 2, '#8fa5c1');
+    // 扶手
+    c.rect(1, 10, 5, 12, '#8fa5c1');
+    c.rect(42, 10, 5, 12, '#8fa5c1');
+    // 坐垫
+    c.rect(5, 13, 38, 8, '#c3d1e2');
+    c.rect(24, 14, 1, 6, '#aebfd4');
+    // 腿
+    c.rect(4, 21, 2, 3, PAL.woodDark);
+    c.rect(42, 21, 2, 3, PAL.woodDark);
+    // 抱枕
+    c.ell(12, 13, 5, 4, '#d8b4a4');
+    c.ell(36, 13, 5, 4, '#c9d6b9');
+    return c.stroke(PAL.outline);
+  },
+  tower() {
+    const c = new Px(32, 42);
+    // 厚底座
+    c.rect(2, 38, 28, 4, PAL.wood);
+    c.rect(2, 41, 28, 1, PAL.woodDark);
+    // 左柱（缠麻绳）
+    c.rect(6, 20, 4, 18, '#c9b18b');
+    for (let y = 21; y < 38; y += 2) c.rect(6, y, 4, 1, '#b89c72');
+    // 中层平台
+    c.rect(1, 30, 17, 3, PAL.cream);
+    c.rect(1, 32, 17, 1, '#ddd0b9');
+    // 右柱
+    c.rect(21, 12, 4, 20, PAL.woodLight);
+    // 顶层开口圆筐
+    c.ell(22, 10, 9, 5, '#a8bcd6');
+    c.ell(22, 9, 7, 4, '#c2d2e6');
+    c.ell(22, 9, 4, 2, '#7d93b4');
+    // 垂下的小球
+    c.rect(30, 14, 1, 6, '#a89a7c');
+    c.ell(30, 21, 2, 2, PAL.terra);
+    return c.stroke(PAL.outline);
+  },
+  bowl() {
+    const c = new Px(18, 10);
+    c.halfEll(9, 8, 8, 4, '#cfd4da', 'up');
+    c.halfEll(9, 8, 6, 3, '#e8ecef', 'up');
+    c.rect(10, 3, 6, 1, '#f0e2c6'); // 猫粮堆
+    c.ell(12, 3, 3, 1, '#dcc79a');
+    c.rect(1, 8, 16, 1, '#b9bec6');
+    return c.stroke(PAL.outline);
+  },
+  pot() {
+    const c = new Px(16, 20);
+    // 陶罐
+    c.halfEll(8, 19, 6, 7, '#c98d72', 'up');
+    c.rect(3, 12, 11, 2, '#b87c62');
+    c.rect(4, 13, 9, 5, '#c98d72');
+    // 枝条
+    c.line(8, 12, 5, 4, '#8f7d63');
+    c.line(8, 12, 12, 3, '#8f7d63');
+    c.line(5, 4, 3, 1, '#8f7d63');
+    c.ell(3, 3, 2, 2, '#b9c9b6');
+    c.ell(12, 4, 2, 3, '#a8bda6');
+    c.ell(8, 6, 2, 2, '#c6d4c2');
+    return c.stroke(PAL.outline);
+  },
+  scratcher() {
+    const c = new Px(24, 16);
+    // 斜靠的瓦楞板
+    c.rect(3, 4, 18, 10, '#c9a76e');
+    for (let x = 5; x < 20; x += 2) c.rect(x, 5, 1, 8, '#b08e58');
+    // 断面
+    c.rect(3, 12, 18, 2, '#a4855a');
+    // 抓痕
+    c.rect(9, 6, 1, 5, '#f2e6cf');
+    c.rect(11, 7, 1, 4, '#f2e6cf');
+    c.rect(13, 6, 1, 5, '#f2e6cf');
+    return c.stroke(PAL.outline);
+  }
+};
+
+function furnitureCanvas(id, scale) {
+  const fn = FURN_DRAW[id];
+  if (!fn) return null;
+  return fn().toCanvas(scale || 4);
+}
+
+const catCache = {};
+function catCanvas(pose, frame) {
+  const key = pose + ':' + frame;
+  if (!catCache[key]) catCache[key] = drawCat(pose, frame).toCanvas(4);
+  return catCache[key];
+}
+
+'use strict';
+/* ============================================================
+   5. 导航与路由
+   ============================================================ */
+const NAV = [
+  { key: 'home', icon: 'i-home', label: '首页' },
+  { key: 'messages', icon: 'i-msg', label: '留言' },
+  { key: 'todos', icon: 'i-check', label: '小事' },
+  { key: 'album', icon: 'i-image', label: '相册' },
+  { key: 'anniversary', icon: 'i-heart', label: '纪念日' },
+  { key: 'approval', icon: 'i-clip', label: '申请' },
+  { key: 'pet', icon: 'i-cat', label: '小屋' },
+  { key: 'period', icon: 'i-flower', label: '经期' },
+  { key: 'zhihu', icon: 'i-leaf', label: '知乎' }
+];
+
+const VIEWS = {};
+let petTimer = null;
+let calCursor = null;
+
+function currentRoute() {
+  const h = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
+  return NAV.some((n) => n.key === h) ? h : 'home';
+}
+
+function nameOf(role) {
+  // 有房间成员时，名字直接来自账号，两边看到的称呼才是对的。
+  if (SPACE.me && role === SPACE.me.role) return SPACE.me.name || '我';
+  const partner = SPACE.members.filter((m) => SPACE.me && m.role !== SPACE.me.role)[0];
+  if (SPACE.me && partner && role === partner.role) return partner.name || 'TA';
+  return role === 'me' ? (state.couple.meName || '我') : (state.couple.taName || 'TA');
+}
+const otherRole = (role) => (role === 'me' ? 'ta' : 'me');
+
+function renderNav(route) {
+  const pendingFromOther = state.approvals.filter((a) => a.status === 'pending' && a.from !== state.role).length;
+  $('#nav').innerHTML = NAV.map((n) => {
+    const badge = n.key === 'approval' && pendingFromOther ? '<span class="nav__badge">' + pendingFromOther + '</span>' : '';
+    return '<li><a class="nav__item' + (n.key === route ? ' is-on' : '') + '" href="#' + n.key + '">' +
+      '<svg class="icon"><use href="#' + n.icon + '"/></svg>' +
+      '<span>' + n.label + '</span>' + badge + '</a></li>';
+  }).join('');
+}
+
+function renderWho() {
+  $$('#whoRow .who__btn').forEach((btn) => {
+    const on = btn.dataset.role === state.role;
+    btn.classList.toggle('is-on', on);
+    btn.textContent = nameOf(btn.dataset.role);
+  });
+}
+
+function render(options) {
+  const opts = options || {};
+  const anchor = opts.keepScroll ? window.scrollY : 0;
+  const route = currentRoute();
+  stopPet();
+  renderNav(route);
+  renderWho();
+  renderRoomCard();
+  $('#stage').innerHTML = '<div class="stage__inner">' + (VIEWS[route] ? VIEWS[route]() : VIEWS.home()) + '</div>';
+  if (VIEWS[route] && VIEWS[route].after) VIEWS[route].after();
+  window.scrollTo({ top: anchor, behavior: 'auto' });
+}
+
+function pageHead(title, sub, right) {
+  return '<div class="row between" style="align-items:flex-start;margin-bottom:20px">' +
+    '<div><div class="eyebrow">' + esc(sub) + '</div><h1 class="page-title">' + esc(title) + '</h1></div>' +
+    (right || '') + '</div>';
+}
+
+/* ============================================================
+   6. 首页
+   ============================================================ */
+VIEWS.home = function () {
+  const start = state.couple.startDate;
+  const days = start ? Math.max(0, daysBetween(start, todayStr())) : 0;
+  const isNew = !start && !state.messages.length && !state.photos.length && !state.todos.length && !state.pet.name;
+  const doneTodos = state.todos.filter((t) => t.done).length;
+  const today = todayStr();
+  const earnedToday = earnedPoints(today);
+  const mood = petMood();
+  const moodText = { happy: '很开心', normal: '在发呆', sad: '有点想你' }[mood];
+
+  const recentMsgs = state.messages.slice(-3).reverse();
+  const openTodos = state.todos.filter((t) => !t.done).slice(0, 4);
+
+  const entries = [
+    { k: 'messages', icon: 'i-msg', cls: 'i-lilac', t: '留言', d: state.messages.length + ' 封信' },
+    { k: 'todos', icon: 'i-check', cls: 'i-sage', t: '小事', d: openTodos.length + ' 件待办' },
+    { k: 'album', icon: 'i-image', cls: 'i-sand', t: '相册', d: state.photos.length + ' 张照片' },
+    { k: 'approval', icon: 'i-clip', cls: 'i-blue', t: '申请', d: '写给对方的请求' },
+    { k: 'pet', icon: 'i-cat', cls: 'i-rose', t: '小屋', d: state.pet.points + ' 分猫粮' },
+    { k: 'period', icon: 'i-flower', cls: 'i-blue', t: '经期', d: '记录与日历' }
+  ];
+
+  return '<div class="eyebrow">SHARED SPACE · ' + fmtDate(Date.now()) + '</div>' +
+    '<div class="hero">' +
+      '<svg class="hero__mark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M60 106V58"/>' +
+        '<path d="M60 64c-15 0-25-7-25-18 0-13 10-20 25-20s25 7 25 20c0 11-10 18-25 18z"/>' +
+        '<path d="M60 26c0-8 4-13 11-15"/>' +
+        '<path d="M48 78c-11 0-19-4-19-12M72 78c11 0 19-4 19-12"/>' +
+        '<path d="M60 96c-7 0-12-3-12-8M60 96c7 0 12-3 12-8"/>' +
+      '</svg>' +
+      '<div>' +
+        '<h1 class="hero__title">两个人的空间</h1>' +
+        '<div class="hero__line">' + esc(nameOf('me')) + ' 和 ' + esc(nameOf('ta')) + ' 的小房间' +
+          (start ? ' · 从 ' + esc(start) + ' 开始' : ' · 还没有定下开始的那天') + '</div>' +
+        (start
+          ? '<div class="hero__days"><span class="hero__num">' + days + '</span><span class="hero__unit">DAYS TOGETHER</span></div>'
+          : '<div class="row" style="margin-top:12px"><a class="btn btn--sm btn--outline" href="#anniversary">定下开始的那天</a></div>') +
+      '</div>' +
+    '</div>' +
+
+    (isNew
+      ? '<div class="card" style="margin-bottom:18px;border-color:#dde6f2">' +
+          '<div class="eyebrow">A NEW ROOM</div>' +
+          '<div class="card-title" style="margin-top:6px">这个房间是空的，从你们的第一件事开始</div>' +
+          '<div class="hint" style="margin-top:6px">没有预设的内容。下面三件事做完，房间就有点像家了。</div>' +
+          '<div class="row wrap" style="margin-top:14px;gap:8px">' +
+            '<a class="btn btn--primary btn--sm" href="#messages">写第一封信</a>' +
+            '<a class="btn btn--outline btn--sm" href="#anniversary">定下纪念日</a>' +
+            '<a class="btn btn--outline btn--sm" href="#pet">去小屋看看猫</a>' +
+          '</div>' +
+          '<div class="hint" style="margin-top:10px">' + (SPACE.room
+            ? '房间码 <span class="mono">' + esc(SPACE.room.code) + '</span>，发给 TA，两个人看的就是同一份。'
+            : '登录之后会有一个六位房间码，发给 TA 就能一起用。') + '</div>' +
+        '</div>'
+      : '') +
+
+    '<div class="only-mobile card card--tight" style="margin-bottom:18px">' +
+      '<div class="row between">' +
+        '<span class="tiny">现在是「' + esc(nameOf(state.role)) + '」在写</span>' +
+        '<button class="chip" data-act="swapRole">换成 ' + esc(nameOf(otherRole(state.role))) + '</button>' +
+      '</div>' +
+      (SPACE.room
+        ? '<div class="row between" style="margin-top:8px;gap:8px">' +
+            '<span class="tiny" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">房间 · ' + esc(SPACE.room.code) + (partnerMember() ? ' · ' + esc(partnerMember().name) + ' 也在' : '') + '</span>' +
+            '<span class="row" style="gap:6px;flex:none">' +
+              '<button class="chip" data-act="copyInvite">邀请 TA</button>' +
+              '<button class="chip" data-act="joinAsk">换房间</button>' +
+            '</span>' +
+          '</div>'
+        : '') +
+    '</div>' +
+
+    '<div class="stat-grid">' +
+      '<div class="stat stat--blue"><span class="stat__n">' + state.messages.length + '</span><span class="stat__k">封信</span></div>' +
+      '<div class="stat stat--sage"><span class="stat__n">' + doneTodos + '/' + state.todos.length + '</span><span class="stat__k">小事完成</span></div>' +
+      '<div class="stat stat--sand"><span class="stat__n">' + state.photos.length + '</span><span class="stat__k">张照片</span></div>' +
+      '<div class="stat stat--lilac"><span class="stat__n">' + (earnedToday ? '+' + earnedToday : '0') + '</span><span class="stat__k">今日猫粮</span></div>' +
+    '</div>' +
+
+    '<div class="grid-2" style="margin-bottom:18px">' +
+      '<div class="card">' +
+        '<div class="card-head"><div class="card-title">最近的信</div><a class="link" href="#messages">全部 ›</a></div>' +
+        (recentMsgs.length ? recentMsgs.map((m) =>
+          '<div class="msg" style="padding:11px 0">' +
+            '<div class="msg__ava ' + (m.author === 'me' ? 'ava-me' : 'ava-ta') + '">' + esc(nameOf(m.author).slice(0, 1)) + '</div>' +
+            '<div class="msg__body"><div class="msg__head"><span class="msg__who">' + esc(nameOf(m.author)) + '</span>' +
+            '<span class="msg__time">' + fmtWhen(m.createdAt) + '</span></div>' +
+            '<div class="msg__text" style="font-family:\'Songti SC\',\'STSong\',Georgia,serif;font-size:13.5px;-webkit-line-clamp:2">' + esc(m.text) + '</div></div>' +
+          '</div>').join('')
+          : '<div class="empty">信箱还空着，写第一封吧</div>') +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-head"><div class="card-title">它在家</div><a class="link" href="#pet">进屋 ›</a></div>' +
+        '<div class="row" style="gap:14px">' +
+          '<div id="homeCat" style="width:92px;flex:0 0 auto;cursor:pointer" title="点它进屋"></div>' +
+          '<div class="grow">' +
+            '<div style="font-family:\'Songti SC\',serif;font-size:17px;font-weight:600">' + esc(state.pet.name || '还没有名字') + '</div>' +
+            '<div class="tiny" style="margin-top:2px">' + moodText + ' · 猫粮 ' + state.pet.points + ' 分</div>' +
+            '<div class="tiny" style="margin-top:8px">好感 ' + (state.pet.affection || 0) + ' / 100 · 今天赚到 ' + earnedToday + ' 分</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="divider"></div>' +
+        '<div class="stack">' + openTodos.slice(0, 2).map((t) =>
+          '<div class="row" style="gap:8px"><span class="tiny" style="font-size:11px">·</span>' +
+          '<span class="truncate" style="font-size:13px">' + esc(t.text) + '</span></div>').join('') ||
+          '<div class="tiny">今天没有要划掉的事</div>' + '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="grid-3">' + entries.map((e) =>
+      '<a class="entry" href="#' + e.k + '">' +
+        '<span class="entry__ico ' + e.cls + '"><svg class="icon"><use href="#' + e.icon + '"/></svg></span>' +
+        '<span><span class="entry__t">' + e.t + '</span><span class="entry__d" style="display:block">' + e.d + '</span></span>' +
+      '</a>').join('') + '</div>';
+};
+
+VIEWS.home.after = function () {
+  const host = $('#homeCat');
+  if (!host) return;
+  const mood = petMood();
+  const pose = mood === 'sad' ? 'sad' : 'idle';
+  const cv = catCanvas(pose, 0);
+  cv.style.width = '100%';
+  cv.style.height = 'auto';
+  cv.style.imageRendering = 'pixelated';
+  host.appendChild(cv);
+  host.addEventListener('click', () => { location.hash = 'pet'; });
+};
+
+/* ============================================================
+   7. 留言 · 信箱
+   ------------------------------------------------------------
+   一封一封地摆着，点开读全文，读的时候可以回这一封。
+   回信会带一个 replyTo，列表里就会露出被回的那句。
+   ============================================================ */
+function letterNo(id) {
+  const chrono = state.messages.slice().sort((a, b) => a.createdAt - b.createdAt);
+  const i = chrono.findIndex((m) => m.id === id);
+  return i < 0 ? state.messages.length : i + 1;
+}
+
+function letterCard(m) {
+  const parent = m.replyTo ? findById(state.messages, m.replyTo) : null;
+  const mine = m.author === state.role;
+  return '<article class="letter" data-act="readLetter" data-id="' + m.id + '">' +
+    '<div class="letter__top">' +
+      '<span class="letter__seal' + (m.author === 'ta' ? ' letter__seal--ta' : '') + '">' + esc(nameOf(m.author).slice(0, 1)) + '</span>' +
+      '<span class="letter__no">第 ' + letterNo(m.id) + ' 封</span>' +
+      '<span class="letter__who">' + (mine ? '你写的' : esc(nameOf(m.author)) + ' 写的') + '</span>' +
+      '<span class="letter__time">' + fmtWhen(m.createdAt) + '</span>' +
+    '</div>' +
+    (parent
+      ? '<div class="letter__quote">回 ' + esc(nameOf(parent.author)) + ' 的那一封：「' + esc(parent.text.slice(0, 46)) + '」</div>'
+      : '') +
+    '<div class="letter__body">' + esc(m.text) + '</div>' +
+    '<div class="letter__foot">' +
+      '<span class="link">展开读</span>' +
+      '<span class="link" style="color:var(--blue)" data-act="replyLetter" data-id="' + m.id + '">回这一封</span>' +
+      '<span class="grow"></span>' +
+      '<button class="link" style="color:#b3bfcb;font-size:11.5px" data-act="delMsg" data-id="' + m.id + '">删除</button>' +
+    '</div>' +
+  '</article>';
+}
+
+VIEWS.messages = function () {
+  const list = state.messages.slice().sort((a, b) => b.createdAt - a.createdAt);
+  return pageHead('留言', 'LETTERS', '<button class="btn btn--primary btn--sm" data-act="writeLetter"><svg class="icon"><use href="#i-plus"/></svg>写一封信</button>') +
+    '<div class="page-sub" style="margin:-10px 0 16px">' +
+      (list.length
+        ? '一共 ' + list.length + ' 封，最近的在最上面。点开读全文，读的时候可以直接回这一封。'
+        : '信箱还是空的。写给 ' + esc(nameOf(otherRole(state.role))) + ' 的第一封，会一直留在这里。') +
+    '</div>' +
+    (list.length
+      ? '<div>' + list.map(letterCard).join('') + '</div>'
+      : '<div class="card"><div class="empty"><svg class="icon"><use href="#i-msg"/></svg>还没有信。<br>写一封，猫粮也会多一点。</div>' +
+        '<div class="row" style="justify-content:center;margin-top:4px">' +
+          '<button class="btn btn--primary btn--sm" data-act="writeLetter">写第一封</button>' +
+        '</div></div>');
+};
+
+function openLetter(id) {
+  const m = findById(state.messages, id);
+  if (!m) return;
+  const parent = m.replyTo ? findById(state.messages, m.replyTo) : null;
+  openModal(
+    '<div class="modal__head"><div>' +
+      '<div class="eyebrow">LETTER ' + pad2(letterNo(id)) + '</div>' +
+      '<div class="tiny" style="margin-top:3px">' + esc(nameOf(m.author)) + ' · ' + fmtWhen(m.createdAt) + '</div>' +
+    '</div><button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    (parent
+      ? '<div class="letter__quote">回 ' + esc(nameOf(parent.author)) + ' 的那一封：「' + esc(parent.text.slice(0, 60)) + '」</div>'
+      : '') +
+    '<div class="letter__paper" style="margin-top:12px">' +
+      '<div class="letter__salute">' + esc(nameOf(otherRole(m.author))) + '：</div>' +
+      '<div class="letter__text">' + esc(m.text) + '</div>' +
+      '<div class="letter__sign">' + esc(nameOf(m.author)) + ' · ' + fmtDay(m.createdAt) + '</div>' +
+    '</div>' +
+    '<div class="modal__foot">' +
+      '<button class="btn" data-act="closeModal">合上</button>' +
+      '<button class="btn btn--primary" data-act="replyLetter" data-id="' + m.id + '">回这一封</button>' +
+    '</div>'
+  );
+}
+
+function openLetterComposer(replyTo) {
+  const target = replyTo ? findById(state.messages, replyTo) : null;
+  openModal(
+    '<div class="modal__head"><div>' +
+      '<div class="eyebrow">' + (target ? 'REPLY' : 'NEW LETTER') + '</div>' +
+      '<h3 class="modal__title">' + (target ? '回 ' + esc(nameOf(target.author)) + ' 的信' : '写给 ' + esc(nameOf(otherRole(state.role)))) + '</h3>' +
+    '</div><button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    (target
+      ? '<div class="letter__quote">「' + esc(target.text.slice(0, 80)) + '」</div>'
+      : '<div class="hint">这封信会放进你们共同的信箱，对方下次打开就能读到。</div>') +
+    '<div class="letter__paper" style="margin-top:12px;padding:16px">' +
+      '<textarea class="textarea" id="letterInput" placeholder="' + (target ? '想怎么回这一封……' : '今天想告诉 ' + nameOf(otherRole(state.role)) + ' 一件什么事……') + '"' +
+        ' style="min-height:190px;border:0;background:transparent;padding:0;resize:vertical;font-family:\'Songti SC\',\'STSong\',Georgia,serif;font-size:15.5px;line-height:2"></textarea>' +
+    '</div>' +
+    '<div class="modal__foot">' +
+      '<button class="btn" data-act="closeModal">先不写</button>' +
+      '<button class="btn btn--primary" data-act="sendLetter" data-reply="' + (replyTo || '') + '">' + (target ? '寄出回信' : '寄出') + '</button>' +
+    '</div>'
+  );
+  setTimeout(() => { const box = $('#letterInput'); if (box) box.focus(); }, 80);
+}
+
+/* ============================================================
+   8. 小事
+   ============================================================ */
+VIEWS.todos = function () {
+  const filter = state.ui.todoFilter || 'all';
+  const done = state.todos.filter((t) => t.done);
+  const open = state.todos.filter((t) => !t.done);
+  const shown = filter === 'open' ? open : filter === 'done' ? done : state.todos;
+
+  const row = (t) => '<div class="todo' + (t.done ? ' is-done' : '') + '">' +
+    '<button class="tick" data-act="toggleTodo" data-id="' + t.id + '" aria-label="切换完成"><svg class="icon"><use href="#i-check"/></svg></button>' +
+    '<div class="grow">' +
+      '<div class="todo__t">' + esc(t.text) + '</div>' +
+      '<div class="todo__meta">' + esc(nameOf(t.owner)) + ' · ' + fmtWhen(t.createdAt) + (t.done ? ' · 已完成' : '') + '</div>' +
+    '</div>' +
+    '<button class="link" style="color:#b3bfcb" data-act="delTodo" data-id="' + t.id + '">删除</button>' +
+  '</div>';
+
+  return pageHead('小事', 'THINGS TO DO', '<span class="chip chip--sage">' + done.length + ' / ' + state.todos.length + '</span>') +
+    '<div class="card card--tight">' +
+      '<div class="row" style="gap:9px">' +
+        '<input class="input" id="todoInput" placeholder="要一起做的、要记住的小事……" style="flex:1">' +
+        '<button class="btn btn--primary btn--sm" data-act="addTodo" style="flex:0 0 auto">加上</button>' +
+      '</div>' +
+      '<div class="hint">每划掉一件 +30 猫粮，每天最多算 3 件。</div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:16px">' +
+      '<div class="filters">' +
+        '<button class="filter' + (filter === 'all' ? ' is-on' : '') + '" data-act="filterTodo" data-f="all">全部</button>' +
+        '<button class="filter' + (filter === 'open' ? ' is-on' : '') + '" data-act="filterTodo" data-f="open">没做的</button>' +
+        '<button class="filter' + (filter === 'done' ? ' is-on' : '') + '" data-act="filterTodo" data-f="done">做完的</button>' +
+        '<span class="grow"></span>' +
+        '<span class="tiny" style="align-self:center">' + open.length + ' 件待办</span>' +
+      '</div>' +
+      '<div class="divider" style="margin-top:8px"></div>' +
+      (shown.length ? shown.map(row).join('') : '<div class="empty">这里还是空的。<br>写一件很小的事，小到今天就能做完。</div>') +
+    '</div>';
+};
+
+/* ============================================================
+   9. 相册
+   ============================================================ */
+VIEWS.album = function () {
+  const photos = state.photos.slice().sort((a, b) => b.createdAt - a.createdAt);
+  return pageHead('相册', 'PHOTOGRAPHS', '<span class="chip chip--sand">' + photos.length + ' 张</span>') +
+    '<div class="dropzone" id="dropzone">' +
+      '<svg class="icon" style="width:24px;height:24px;margin:0 auto 6px"><use href="#i-image"/></svg>' +
+      '<div>点这里选照片，或把图片拖进来</div>' +
+      '<div class="tiny" style="margin-top:4px">支持多选，会自动压到 1200px 再传</div>' +
+    '</div>' +
+    '<div class="hint">' + (photos.length
+      ? '照片存在你们的房间里，不是某一台设备上。点开看大图，右边可以写一句说明。'
+      : '第一张照片放什么？传上来，对方也看得见。') + '</div>' +
+    (photos.length
+      ? '<div class="album-grid" style="margin-top:14px">' + photos.map((p) =>
+        '<div class="ph" data-act="openPhoto" data-id="' + p.id + '">' +
+          '<img src="' + esc(p.src) + '" alt="' + esc(p.note || '相片') + '" loading="lazy">' +
+          '<div class="ph__note">' + esc(p.note || '') + '</div>' +
+          '<button class="ph__edit" data-act="editPhotoNote" data-id="' + p.id + '">说明</button>' +
+          '<button class="ph__del" data-act="delPhoto" data-id="' + p.id + '" aria-label="删除"><svg class="icon"><use href="#i-x"/></svg></button>' +
+        '</div>').join('') + '</div>'
+      : '<div class="empty" style="margin-top:24px"><svg class="icon"><use href="#i-image"/></svg>相册还是空的。<br>把手机里的第一张传上来吧。</div>');
+};
+
+VIEWS.album.after = function () {
+  const dz = $('#dropzone');
+  if (!dz) return;
+  dz.addEventListener('click', () => $('#pickFiles').click());
+  ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault(); dz.classList.add('is-over');
+  }));
+  ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault(); dz.classList.remove('is-over');
+  }));
+  dz.addEventListener('drop', (e) => {
+    const files = Array.prototype.slice.call(e.dataTransfer.files || []).filter((f) => /^image\//.test(f.type));
+    if (files.length) importPhotos(files);
+  });
+};
+
+/* ============================================================
+   10. 纪念日
+   ------------------------------------------------------------
+   在一起的那天是主日子；生日、第一次旅行、养猫那天
+   都可以自己加，能按年或按月重复。
+   ============================================================ */
+const REPEAT_LABEL = { year: '每年', month: '每月', once: '只这一次' };
+
+// 算下一次：返回还有几天，以及这是第几次（按年）
+function nextRound(dateStr, repeat) {
+  const srcSerial = daySerial(dateStr);
+  if (!Number.isFinite(srcSerial)) return null;
+  const nowSerial = daySerial(todayStr());
+  const src = new Date(dateStr + 'T00:00:00');
+  if (repeat === 'once') {
+    const diff = srcSerial - nowSerial;
+    return { days: diff, passed: diff < 0, nth: 0, text: diff === 0 ? '就是今天' : diff > 0 ? '还有 ' + diff + ' 天' : '已经 ' + (-diff) + ' 天' };
+  }
+  const base = new Date(todayStr() + 'T00:00:00');
+  if (repeat === 'month') {
+    let target = new Date(base.getFullYear(), base.getMonth(), src.getDate());
+    if (daySerial(fmtDate(target.getTime())) < nowSerial) target = new Date(base.getFullYear(), base.getMonth() + 1, src.getDate());
+    const days = daySerial(fmtDate(target.getTime())) - nowSerial;
+    return { days, passed: false, nth: 0, target: fmtDate(target.getTime()), text: days === 0 ? '就是今天' : '还有 ' + days + ' 天' };
+  }
+  let target = new Date(base.getFullYear(), src.getMonth(), src.getDate());
+  if (daySerial(fmtDate(target.getTime())) < nowSerial) target = new Date(base.getFullYear() + 1, src.getMonth(), src.getDate());
+  const days = daySerial(fmtDate(target.getTime())) - nowSerial;
+  return {
+    days, passed: false, nth: target.getFullYear() - src.getFullYear(),
+    target: fmtDate(target.getTime()),
+    text: days === 0 ? '就是今天' : '还有 ' + days + ' 天'
+  };
+}
+
+function eventRow(e) {
+  const r = nextRound(e.date, e.repeat);
+  if (!r) return '';
+  const nth = r.nth > 0 ? ' · 第 ' + r.nth + ' 次' : '';
+  return '<div class="ev">' +
+    '<div class="ev__main">' +
+      '<div class="ev__t">' + esc(e.title) + '</div>' +
+      '<div class="ev__m">' + esc(e.date) + ' · ' + (REPEAT_LABEL[e.repeat] || '每年') + nth + (e.note ? ' · ' + esc(e.note) : '') + '</div>' +
+    '</div>' +
+    '<div class="ev__right">' +
+      '<div class="ev__n' + (r.days === 0 ? ' is-today' : '') + '">' + (r.passed ? '—' : r.days) + '</div>' +
+      '<div class="ev__k">' + (r.passed ? r.text : (r.days === 0 ? '就是今天' : '天之后')) + '</div>' +
+    '</div>' +
+    '<div class="ev__acts">' +
+      '<button class="link" data-act="editEvent" data-id="' + e.id + '">改</button>' +
+      '<button class="link" data-act="delEvent" data-id="' + e.id + '">删</button>' +
+    '</div>' +
+  '</div>';
+}
+
+VIEWS.anniversary = function () {
+  const start = state.couple.startDate;
+  const days = start ? Math.max(0, daysBetween(start, todayStr())) : 0;
+  const next = start ? nextRound(start, 'year') : null;
+  const milestones = [100, 365, 520, 1000, 1314, 2000, 3650];
+
+  const events = state.events
+    .map((e) => ({ e, r: nextRound(e.date, e.repeat) }))
+    .filter((x) => x.r)
+    .sort((a, b) => (a.r.passed ? 1e7 + (-a.r.days) : a.r.days) - (b.r.passed ? 1e7 + (-b.r.days) : b.r.days));
+
+  const head = pageHead('纪念日', 'ANNIVERSARY',
+    '<button class="btn btn--primary btn--sm" data-act="newEvent"><svg class="icon"><use href="#i-plus"/></svg>加一个</button>');
+
+  const main = !start
+    ? '<div class="card" style="margin-bottom:16px">' +
+        '<div class="card-head"><div class="card-title">还没有定下那一天</div></div>' +
+        '<div class="hint">把在一起的日子写下来，这里会开始替你们数天数；也可以先加别的日子，比如生日。</div>' +
+        '<div class="row" style="margin-top:14px;gap:9px">' +
+          '<input class="input" type="date" id="startDateQuick" style="flex:1">' +
+          '<button class="btn btn--primary btn--sm" data-act="setStartDate" style="flex:0 0 auto">就是这天</button>' +
+        '</div>' +
+      '</div>'
+    : '<div class="anniv" style="margin-bottom:16px">' +
+        '<div>' +
+          '<div class="eyebrow">ON THE ROAD</div>' +
+          '<div class="row" style="align-items:baseline;gap:10px;margin-top:4px">' +
+            '<span class="anniv__num">' + days + '</span>' +
+            '<span class="tiny" style="letter-spacing:2px">DAYS</span>' +
+          '</div>' +
+          '<div class="page-sub">从 <span class="mono">' + esc(start) + '</span> 到今天，一共 ' + days + ' 天。</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div class="tiny">下一个周年</div>' +
+          '<div class="mono" style="font-size:19px;color:#4b648e;margin-top:2px">' + esc(next.target.replace(/-/g, '.')) + '</div>' +
+          '<div class="tiny" style="margin-top:2px">' + esc(next.text) + ' · 第 ' + next.nth + ' 次</div>' +
+        '</div>' +
+      '</div>';
+
+  const eventCard = '<div class="card" style="margin-bottom:16px">' +
+    '<div class="card-head"><div class="card-title">要记得的日子</div>' +
+      '<span class="tiny">' + (events.length ? '最近的排在最前' : '还没有别的日子') + '</span></div>' +
+    (events.length
+      ? events.map((x) => eventRow(x.e)).join('')
+      : '<div class="empty" style="padding:18px 0 8px">生日、第一次一起看海、把猫接回家的那天……<br>都可以记在这里。</div>') +
+    '<button class="btn btn--outline btn--sm" style="margin-top:14px" data-act="newEvent">加一个日子</button>' +
+  '</div>';
+
+  const mileCard = start ? '<div class="card" style="margin-bottom:16px">' +
+    '<div class="card-head"><div class="card-title">一起走过的节点</div><span class="tiny">已达成 ' + milestones.filter((m) => days >= m).length + ' 个</span></div>' +
+    '<div class="mile">' + milestones.map((m) =>
+      '<div class="mile__item' + (days >= m ? ' is-past' : '') + '">' +
+        '<div class="mile__d">' + m + '</div>' +
+        '<div class="mile__k">' + (days >= m ? '天 · 已走过' : '还有 ' + (m - days) + ' 天') + '</div>' +
+      '</div>').join('') + '</div>' +
+  '</div>' : '';
+
+  return head + main + eventCard + mileCard +
+    '<div class="card">' +
+      '<div class="card-head"><div class="card-title">设置</div></div>' +
+      '<div class="field"><label class="field-label">在一起的开始日期</label>' +
+        '<input class="input" type="date" id="startDate" value="' + esc(start || '') + '"></div>' +
+      '<div class="field"><label class="field-label">两个人的名字（不填就用知乎昵称）</label>' +
+        '<div class="row" style="gap:9px">' +
+          '<input class="input" id="meName" value="' + esc(state.couple.meName) + '" placeholder="' + esc(nameOf('me')) + '" style="flex:1">' +
+          '<input class="input" id="taName" value="' + esc(state.couple.taName) + '" placeholder="' + esc(nameOf('ta')) + '" style="flex:1">' +
+        '</div></div>' +
+      '<button class="btn btn--primary" data-act="saveAnniv">保存</button>' +
+      '<div class="divider" style="margin:18px 0 14px"></div>' +
+      '<div class="row between" style="align-items:flex-start">' +
+        '<div style="min-width:0">' +
+          '<div class="tiny" style="font-size:12.5px;color:#6a7b8e">重新开始这个房间</div>' +
+          '<div class="hint" style="margin-top:2px">清空留言、相片、小事和纪念日，房间码不变，对方不用重新加入。</div>' +
+        '</div>' +
+        '<button class="link" style="color:var(--red);flex:none;font-size:12.5px" data-act="resetRoom">清空</button>' +
+      '</div>' +
+    '</div>';
+};
+
+function openEventEditor(id) {
+  const ev = id ? findById(state.events, id) : null;
+  openModal(
+    '<div class="modal__head"><div>' +
+      '<div class="eyebrow">A DAY TO KEEP</div>' +
+      '<h3 class="modal__title">' + (ev ? '改这个日子' : '加一个日子') + '</h3>' +
+    '</div><button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    '<div class="field"><label class="field-label">是什么日子</label>' +
+      '<input class="input" id="evTitle" maxlength="20" placeholder="TA 的生日 / 第一次一起看海 / 接猫回家" value="' + esc(ev ? ev.title : '') + '"></div>' +
+    '<div class="field"><label class="field-label">哪一天</label>' +
+      '<input class="input" type="date" id="evDate" value="' + esc(ev ? ev.date : todayStr()) + '"></div>' +
+    '<div class="field"><label class="field-label">怎么重复</label>' +
+      '<select class="input" id="evRepeat">' +
+        ['year', 'month', 'once'].map((k) =>
+          '<option value="' + k + '"' + ((ev ? ev.repeat : 'year') === k ? ' selected' : '') + '>' +
+            (k === 'year' ? '每年一次' : k === 'month' ? '每月一次' : '只这一次') + '</option>').join('') +
+      '</select></div>' +
+    '<div class="field"><label class="field-label">留一句（可选）</label>' +
+      '<input class="input" id="evNote" maxlength="60" placeholder="那天想做什么" value="' + esc(ev ? ev.note : '') + '"></div>' +
+    '<div class="modal__foot">' +
+      (ev ? '<button class="btn btn--danger" data-act="delEvent" data-id="' + ev.id + '">删掉</button>' : '') +
+      '<span class="grow"></span>' +
+      '<button class="btn" data-act="closeModal">算了</button>' +
+      '<button class="btn btn--primary" data-act="saveEvent" data-id="' + (ev ? ev.id : '') + '">保存</button>' +
+    '</div>'
+  );
+  setTimeout(() => { const i = $('#evTitle'); if (i) i.focus(); }, 80);
+}
+
+/* ============================================================
+   11. 申请
+   ============================================================ */
+function approvalCard(a) {
+  const mine = a.from === state.role;
+  const stamp = a.status === 'approved'
+    ? '<span class="stamp stamp--ok">已批准</span>'
+    : a.status === 'rejected'
+      ? '<span class="stamp stamp--no">已否决</span>'
+      : '<span class="stamp stamp--wait">等回应</span>';
+  const acts = a.status === 'pending' && !mine
+    ? '<div class="appr__acts">' +
+        '<button class="btn btn--sm btn--primary" data-act="decide" data-id="' + a.id + '" data-v="approved">批准</button>' +
+        '<button class="btn btn--sm btn--danger" data-act="decide" data-id="' + a.id + '" data-v="rejected">否决</button>' +
+      '</div>'
+    : '';
+  const note = a.note ? '<div class="tiny" style="color:#536f5b">附言：' + esc(a.note) + '</div>' : '';
+  return '<div class="appr">' +
+    '<div class="appr__top">' +
+      '<div class="msg__ava ' + (a.from === 'me' ? 'ava-me' : 'ava-ta') + '" style="margin-top:1px">' + esc(nameOf(a.from).slice(0, 1)) + '</div>' +
+      '<div class="grow">' +
+        '<div class="appr__t">' + esc(a.title) + '</div>' +
+        '<div class="tiny" style="margin-top:2px">' + esc(nameOf(a.from)) + ' 写于 ' + fmtWhen(a.createdAt) + '</div>' +
+      '</div>' +
+      stamp +
+    '</div>' +
+    (a.reason ? '<div class="appr__reason">' + esc(a.reason) + '</div>' : '') +
+    (a.images && a.images.length ? '<div class="appr__imgs">' + a.images.map((src, i) =>
+      '<img src="' + src + '" alt="附图" data-act="openRaw" data-src="' + i + '" data-aid="' + a.id + '">').join('') + '</div>' : '') +
+    note + acts +
+    '<div class="row" style="justify-content:flex-end">' +
+      '<button class="link" style="color:#b3bfcb;font-size:11.5px" data-act="delApproval" data-id="' + a.id + '">删除</button>' +
+    '</div>' +
+  '</div>';
+}
+
+VIEWS.approval = function () {
+  const pendingMine = state.approvals.filter((a) => a.status === 'pending' && a.from !== state.role);
+  const waiting = state.approvals.filter((a) => a.status === 'pending' && a.from === state.role);
+  const closed = state.approvals.filter((a) => a.status !== 'pending');
+
+  return pageHead('申请', 'LITTLE REQUESTS',
+      '<button class="btn btn--primary btn--sm" data-act="newApproval"><svg class="icon"><use href="#i-plus"/></svg>写一张</button>') +
+    '<div class="page-sub" style="margin:-10px 0 18px">把想做的事写成一张申请，附上图片说明。对方可以批准或否决，结果两边都能看到。</div>' +
+
+    (pendingMine.length ? '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div class="card-title">等你回应</div><span class="chip">' + pendingMine.length + ' 张</span></div>' +
+      '<div class="stack">' + pendingMine.map(approvalCard).join('') + '</div></div>' : '') +
+
+    (waiting.length ? '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div class="card-title">等 ' + esc(nameOf(otherRole(state.role))) + ' 回应</div></div>' +
+      '<div class="stack">' + waiting.map(approvalCard).join('') + '</div></div>' : '') +
+
+    '<div class="card">' +
+      '<div class="card-head"><div class="card-title">已经有结果的</div><span class="tiny">' + closed.length + ' 张</span></div>' +
+      (closed.length ? '<div class="stack">' + closed.map(approvalCard).join('') + '</div>'
+        : '<div class="empty">还没有走完流程的申请。</div>') +
+    '</div>';
+};
+
+function openApprovalEditor() {
+  closeModal();
+  const m = openModal(
+    '<div class="modal__head"><div class="modal__title">写一张申请</div>' +
+      '<button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    '<div class="field"><label class="field-label">想做什么</label>' +
+      '<input class="input" id="apTitle" placeholder="比如：这周末去海边"></div>' +
+    '<div class="field"><label class="field-label">说说理由（可选）</label>' +
+      '<textarea class="textarea" id="apReason" style="min-height:96px" placeholder="为什么想去、大概怎么安排……"></textarea></div>' +
+    '<div class="field"><label class="field-label">附图（最多 3 张，可选）</label>' +
+      '<div class="row wrap" id="apImgs" style="gap:8px"></div>' +
+      '<button class="btn btn--outline btn--sm" data-act="apPick" style="margin-top:9px"><svg class="icon"><use href="#i-image"/></svg>加图片</button></div>' +
+    '<div class="modal__foot">' +
+      '<button class="btn" data-act="closeModal">先不写</button>' +
+      '<button class="btn btn--primary" data-act="submitApproval">交给 ' + esc(nameOf(otherRole(state.role))) + '</button>' +
+    '</div>');
+  window.__apImages = [];
+}
+
+/* ============================================================
+   12. 小屋
+   ============================================================ */
+function totalDailyCap() { return POINT_RULES.reduce((s, r) => s + r.limit, 0); }
+
+// 当天实际赚到的分数（按规则单价换算，不是次数）
+function earnedPoints(day) {
+  const e = (state.pet.earn || {})[day] || {};
+  return POINT_RULES.reduce((sum, r) => sum + (Number(e[r.key]) || 0) * r.value, 0);
+}
+
+function petMood() {
+  const d = todayStr();
+  const earn = state.pet.earn || {};
+  const e = earn[d] || {};
+  const keys = ['message', 'todo', 'photo'];
+  const touched = keys.filter((k) => (e[k] || 0) > 0).length;
+  if ((state.pet.affection || 0) >= 70) return 'happy';
+  if (touched >= 3) return 'happy';
+  if (touched > 0) return 'normal';
+  const hadPast = Object.keys(earn).some((day) => day !== d && keys.some((k) => ((earn[day] || {})[k] || 0) > 0));
+  const hour = new Date().getHours();
+  return hadPast && hour >= 12 ? 'sad' : 'normal';
+}
+
+function award(kind, count) {
+  const rule = POINT_RULES.find((r) => r.key === kind);
+  if (!rule) return 0;
+  if (!state.pet.earn || typeof state.pet.earn !== 'object') state.pet.earn = {};
+  const d = todayStr();
+  if (!state.pet.earn[d]) state.pet.earn[d] = {};
+  const used = state.pet.earn[d][kind] || 0;
+  const grant = Math.min(count || 1, Math.max(0, rule.limit - used));
+  if (grant <= 0) return 0;
+  state.pet.earn[d][kind] = used + grant;
+  state.pet.points += grant * rule.value;
+  return grant * rule.value;
+}
+
+let pendingVisitToast = 0;
+
+VIEWS.pet = function () {
+  // 每天第一次进屋 +5；award 自带日限，重复进入不会重复加
+  pendingVisitToast = award('visit', 1);
+  if (pendingVisitToast) save();
+  const p = state.pet;
+  const mood = petMood();
+  const moodText = { happy: '看起来很开心', normal: '在屋里发呆', sad: '有点想你' }[mood];
+  const todayEarn = earnedPoints(todayStr());
+
+  const slotRow = Object.keys(SLOTS).map((key) => {
+    const slot = SLOTS[key];
+    const fid = p.placed[key];
+    const item = fid ? FURNITURE.find((f) => f.id === fid) : null;
+    return '<button class="chip' + (item ? '' : ' chip--plain') + '" data-act="pickSlot" data-slot="' + key + '">' +
+      (item ? esc(item.name) : esc(slot.label) + ' · 空') + '</button>';
+  }).join(' ');
+
+  const aff = clamp(Math.round(p.affection || 0), 0, 100);
+  const feedWait = Math.max(0, 60000 - (Date.now() - (p.lastFedAt || 0)));
+  const playWait = Math.max(0, 30000 - (Date.now() - (p.lastPlayedAt || 0)));
+  const canFeed = p.points >= 10 && feedWait <= 0;
+
+  return pageHead('小屋', 'THE LITTLE ROOM', '<span class="chip chip--sand">' + p.points + ' 分猫粮</span>') +
+    '<div class="card" style="padding:14px">' +
+      '<div class="room-wrap" id="roomWrap">' +
+        '<canvas id="roomCanvas" width="640" height="480"></canvas>' +
+        '<div class="room-hud" id="roomHud"></div>' +
+      '</div>' +
+      '<div class="room-foot">' +
+        '<div class="room-foot__head">' +
+          '<span class="room-foot__name">' + esc(p.name || '还没有名字') + '</span>' +
+          '<button class="link" data-act="renamePet">改名</button>' +
+        '</div>' +
+        '<div class="room-foot__hint">' + moodText + ' · 点小猫、喂它、逗它，它都会记住</div>' +
+      '</div>' +
+      '<div class="aff">' +
+        '<span class="aff__k">好感</span>' +
+        '<div class="aff__bar"><i id="affBar" style="width:' + aff + '%"></i></div>' +
+        '<span class="aff__k" style="width:26px;text-align:right">' + aff + '</span>' +
+      '</div>' +
+      '<div class="pet-acts">' +
+        '<button class="pet-act" data-act="petTouch"><span>摸摸它</span><span class="pet-act__k">不花猫粮</span></button>' +
+        '<button class="pet-act" data-act="petFeed"' + (canFeed ? '' : ' disabled') + '>' +
+          '<span>喂一口</span><span class="pet-act__k">' +
+          (feedWait > 0 ? Math.ceil(feedWait / 1000) + ' 秒后' : p.points < 10 ? '猫粮不够' : '10 猫粮 · +6 好感') +
+          '</span></button>' +
+        '<button class="pet-act" data-act="petPlay"' + (playWait > 0 ? ' disabled' : '') + '>' +
+          '<span>逗猫棒</span><span class="pet-act__k">' +
+          (playWait > 0 ? Math.ceil(playWait / 1000) + ' 秒后' : '陪它玩 · +3 好感') +
+          '</span></button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="point-bar" style="margin-top:14px">' +
+      '<div>' +
+        '<div class="point-bar__n">' + p.points + '</div>' +
+        '<div class="point-bar__k">猫粮 · 今天已经赚到 ' + todayEarn + ' 分</div>' +
+      '</div>' +
+      '<button class="btn btn--primary btn--sm" data-act="openShop"><svg class="icon"><use href="#i-plus"/></svg>家具店</button>' +
+    '</div>' +
+
+    '<div class="card" style="margin-top:14px">' +
+      '<div class="card-head"><div class="card-title">今天能做的事</div><span class="tiny">每天刷新</span></div>' +
+      '<div class="rules">' + POINT_RULES.map((r) => {
+        const used = (p.earn[todayStr()] || {})[r.key] || 0;
+        return '<div class="rule">' +
+          '<span style="font-size:13px">' + r.label + '</span>' +
+          '<span class="rule__cap">' + (used >= r.limit ? '今日已完成' : '还差 ' + (r.limit - used) + ' 次') + '</span>' +
+          '<span class="rule__n">+' + r.value + '</span>' +
+        '</div>';
+      }).join('') + '</div>' +
+    '</div>' +
+
+    '<div class="card" style="margin-top:14px">' +
+      '<div class="card-head"><div class="card-title">房间里已经有的</div><span class="tiny">' + p.owned.length + ' 件</span></div>' +
+      (p.owned.length ? '<div class="row wrap" style="gap:6px">' + slotRow + '</div>'
+        : '<div class="empty">房间还空着。<br>先去家具店挑一件最便宜的猫抓板吧。</div>') +
+      (p.owned.length ? '<div class="hint">点上面的标签，给这个位置换个家具或清空。</div>' : '') +
+    '</div>';
+};
+
+VIEWS.pet.after = function () {
+  if (pendingVisitToast) {
+    toast('回家看看 · 猫粮 +' + pendingVisitToast);
+    pendingVisitToast = 0;
+  }
+  const canvas = $('#roomCanvas');
+  const hud = $('#roomHud');
+  if (!canvas || !hud) return;
+
+  const src = drawRoom().toCanvas(4);
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(src, 0, 0);
+
+  Object.keys(state.pet.placed).forEach((key) => {
+    const fid = state.pet.placed[key];
+    const item = FURNITURE.find((f) => f.id === fid);
+    const slot = SLOTS[key];
+    if (!item || !slot) return;
+    const cv = furnitureCanvas(fid, 4);
+    if (!cv) return;
+    cv.className = 'hud-furn';
+    cv.style.left = (slot.x / 160 * 100) + '%';
+    cv.style.bottom = ((120 - slot.y) / 120 * 100) + '%';
+    cv.style.width = (item.w / 160 * 100) + '%';
+    cv.style.height = 'auto';
+    cv.style.zIndex = slot.type === 'rug' ? '1' : '2';
+    cv.style.imageRendering = 'pixelated';
+    hud.appendChild(cv);
+  });
+
+  const el = document.createElement('canvas');
+  el.id = 'hudCat';
+  el.width = 200; el.height = 184;
+  el.style.position = 'absolute';
+  el.style.left = petAnim.x + '%';
+  el.style.bottom = ((120 - 104) / 120 * 100) + '%';
+  el.style.width = '24%';
+  el.style.height = 'auto';
+  el.style.transform = 'translateX(-50%)';
+  el.style.imageRendering = 'pixelated';
+  el.style.zIndex = '3';
+  el.style.cursor = 'pointer';
+  el.addEventListener('click', petTap);
+  hud.appendChild(el);
+
+  petAnim.pose = 'idle';
+  petAnim.frame = 0;
+  petAnim.t = 0;
+  petAnim.until = 18;
+  drawCatToHud();
+  petTimer = setInterval(petTick, 260);
+
+  if (!state.pet.name && !sessionStorage.getItem('petNamePrompted')) {
+    sessionStorage.setItem('petNamePrompted', '1');
+    setTimeout(() => ACTIONS.renamePet(), 420);
+  }
+};
+
+const petAnim = { x: 62, dir: 1, pose: 'idle', frame: 0, t: 0, until: 20 };
+
+const POSE_CFG = {
+  idle: { frames: [['idle', 0], ['idle', 1]], hold: 3 },
+  walk: { frames: [['walk', 0], ['walk', 1], ['walk', 2], ['walk', 3]], hold: 1 },
+  sleep: { frames: [['sleep', 0], ['sleep', 1]], hold: 4 },
+  happy: { frames: [['happy', 0], ['happy', 1]], hold: 1 },
+  sad: { frames: [['sad', 0]], hold: 6 }
+};
+
+const PET_LINES = [
+  '喵。', '你回来啦。', '今天风很大。', '我在窗边等你。',
+  '摸摸头。', '有点困，但想再看你一会儿。', '屋里有点凉。', '刚才听见楼道有人走过。'
+];
+
+function drawCatToHud() {
+  const el = $('#hudCat');
+  if (!el) return;
+  const cfg = POSE_CFG[petAnim.pose] || POSE_CFG.idle;
+  const pair = cfg.frames[petAnim.frame % cfg.frames.length];
+  const img = catCanvas(pair[0], pair[1]);
+  const ctx = el.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, el.width, el.height);
+  ctx.drawImage(img, 0, 0, el.width, el.height);
+  el.style.left = petAnim.x + '%';
+}
+
+function petTick() {
+  const a = petAnim;
+  a.t += 1;
+  const cfg = POSE_CFG[a.pose] || POSE_CFG.idle;
+  if (a.t % cfg.hold === 0) a.frame = (a.frame + 1) % cfg.frames.length;
+  if (a.pose === 'walk') {
+    a.x += a.dir * 0.9;
+    if (a.x > 74) { a.x = 74; a.dir = -1; }
+    if (a.x < 26) { a.x = 26; a.dir = 1; }
+  }
+  if (a.t >= a.until) choosePose();
+  drawCatToHud();
+}
+
+function choosePose() {
+  const a = petAnim;
+  const mood = petMood();
+  let pose = 'idle';
+  if (mood === 'sad') pose = Math.random() < 0.5 ? 'sad' : 'idle';
+  else if (mood === 'happy') pose = Math.random() < 0.34 ? 'happy' : (Math.random() < 0.5 ? 'walk' : 'idle');
+  else pose = Math.random() < 0.42 ? 'walk' : 'idle';
+  a.pose = pose;
+  a.frame = 0;
+  a.t = 0;
+  a.until = pose === 'walk' ? 28 + Math.floor(Math.random() * 18) : pose === 'happy' ? 12 : 18 + Math.floor(Math.random() * 16);
+}
+
+function stopPet() {
+  if (petTimer) { clearInterval(petTimer); petTimer = null; }
+}
+
+// 飘一点小东西出来：摸是心，喂是鱼，逗是爪印。
+function emitFloat(symbol, color, count) {
+  const wrap = $('#roomWrap');
+  if (!wrap) return;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'heart';
+    el.textContent = symbol;
+    if (color) el.style.color = color;
+    el.style.left = (petAnim.x + (Math.random() * 16 - 8)) + '%';
+    el.style.bottom = '24%';
+    el.style.animationDelay = (i * 90) + 'ms';
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+}
+
+function bumpAffection(n) {
+  state.pet.affection = clamp(Math.round((state.pet.affection || 0) + n), 0, 100);
+  const bar = $('#affBar');
+  if (bar) bar.style.width = state.pet.affection + '%';
+}
+
+const FEED_LINES = ['吃得很好。', '慢慢吃，不着急。', '它把碗推到你脚边。', '吃完舔了舔嘴。'];
+const PLAY_LINES = ['扑过来了。', '尾巴竖得像根小旗。', '它绕着你的脚转圈。', '抓到啦，然后又放开。'];
+
+function petTap() {
+  emitFloat('♥', '', 3);
+  showBubble(PET_LINES[Math.floor(Math.random() * PET_LINES.length)]);
+  petAnim.pose = 'happy';
+  petAnim.frame = 0;
+  petAnim.t = 0;
+  petAnim.until = 10;
+  drawCatToHud();
+}
+
+let bubbleTimer = null;
+function showBubble(text) {
+  const wrap = $('#roomWrap');
+  if (!wrap) return;
+  const old = $('#roomBubble');
+  if (old) old.remove();
+  clearTimeout(bubbleTimer);
+  const b = document.createElement('div');
+  b.id = 'roomBubble';
+  b.className = 'bubble';
+  b.textContent = text;
+  b.style.left = clamp(petAnim.x, 16, 84) + '%';
+  b.style.bottom = '46%';
+  wrap.appendChild(b);
+  bubbleTimer = setTimeout(() => b.remove(), 2600);
+}
+
+function openShop() {
+  const groups = [
+    { type: 'wall', label: '挂在墙上' },
+    { type: 'floor', label: '放在地上' },
+    { type: 'rug', label: '铺在地上' },
+    { type: 'corner', label: '墙角的小东西' }
+  ];
+  const body = groups.map((g) => {
+    const items = FURNITURE.filter((f) => f.slot === g.type).sort((a, b) => a.price - b.price);
+    return '<div style="margin-bottom:14px"><div class="eyebrow" style="margin-bottom:8px">' + g.label + '</div>' +
+      '<div class="shop-list">' + items.map((f) => {
+        const owned = state.pet.owned.includes(f.id);
+        const can = state.pet.points >= f.price;
+        return '<div class="shop-item">' +
+          '<div class="shop-item__art" data-art="' + f.id + '"></div>' +
+          '<div class="grow"><div class="shop-item__t">' + f.name + '</div><div class="shop-item__d">' + f.note + '</div></div>' +
+          '<div style="text-align:right">' +
+            '<div class="shop-item__p">' + f.price + '</div>' +
+            (owned
+              ? '<span class="tiny">已有</span>'
+              : '<button class="btn btn--sm ' + (can ? 'btn--primary' : '') + '" data-act="buyFurniture" data-id="' + f.id + '"' + (can ? '' : ' disabled') + '>买</button>') +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div></div>';
+  }).join('');
+
+  openModal(
+    '<div class="modal__head"><div>' +
+      '<div class="modal__title">家具店</div>' +
+      '<div class="tiny" style="margin-top:3px">猫粮余额 ' + state.pet.points + ' 分</div>' +
+    '</div><button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' + body,
+    { wide: true });
+
+  $$('[data-art]').forEach((host) => {
+    const cv = furnitureCanvas(host.dataset.art, 4);
+    if (!cv) return;
+    cv.style.maxWidth = '100%';
+    cv.style.maxHeight = '100%';
+    cv.style.imageRendering = 'pixelated';
+    host.appendChild(cv);
+  });
+}
+
+function pickSlot(slotKey) {
+  const slot = SLOTS[slotKey];
+  if (!slot) return;
+  const pool = state.pet.owned
+    .map((id) => FURNITURE.find((f) => f.id === id))
+    .filter((f) => f && f.slot === slot.type);
+  const current = state.pet.placed[slotKey];
+  const rows = pool.map((f) => {
+    const used = Object.keys(state.pet.placed).find((k) => state.pet.placed[k] === f.id && k !== slotKey);
+    return '<button class="shop-item" style="width:100%;text-align:left" data-act="placeItem" data-slot="' + slotKey + '" data-id="' + f.id + '"' + (used ? ' disabled' : '') + '>' +
+      '<div class="shop-item__art" data-art="' + f.id + '"></div>' +
+      '<div class="grow"><div class="shop-item__t">' + f.name + '</div>' +
+      '<div class="shop-item__d">' + (f.id === current ? '正放在这里' : used ? '已经放在别处了' : f.note) + '</div></div>' +
+      '<span class="tiny">' + (f.id === current ? '✓' : '') + '</span>' +
+    '</button>';
+  }).join('');
+
+  openModal(
+    '<div class="modal__head"><div><div class="modal__title">' + slot.label + '</div>' +
+      '<div class="tiny" style="margin-top:3px">只能放 ' + ({ wall: '墙上的挂件', floor: '落地家具', rug: '地毯类', corner: '墙角小物' }[slot.type]) + '</div></div>' +
+      '<button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    (pool.length ? '<div class="shop-list">' + rows + '</div>'
+      : '<div class="empty">你还没有这类家具。<br>先去家具店看看。</div>') +
+    (current ? '<div class="modal__foot"><button class="btn btn--danger btn--sm" data-act="clearSlot" data-slot="' + slotKey + '">把这里清空</button></div>' : ''));
+
+  $$('[data-art]').forEach((host) => {
+    const cv = furnitureCanvas(host.dataset.art, 4);
+    if (!cv) return;
+    cv.style.maxWidth = '100%'; cv.style.maxHeight = '100%'; cv.style.imageRendering = 'pixelated';
+    host.appendChild(cv);
+  });
+}
+
+/* ============================================================
+   13. 经期
+   ============================================================ */
+function periodStats() {
+  const recs = state.period.records.slice().sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const today = todayStr();
+  const started = recs.filter((r) => r.startDate <= today);
+  const upcoming = recs.filter((r) => r.startDate > today);
+  const gaps = [];
+  for (let i = 1; i < started.length; i++) {
+    const d = daysBetween(started[i - 1].startDate, started[i].startDate);
+    if (d >= 15 && d <= 60) gaps.push(d);
+  }
+  const avg = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
+  let predicted = '';
+  if (upcoming.length) predicted = upcoming[0].startDate;
+  else if (avg && started.length) predicted = addDaysStr(started[started.length - 1].startDate, avg);
+  const inPeriod = started.some((r) => today >= r.startDate && today <= (r.endDate || r.startDate));
+  return { avg, predicted, inPeriod, count: recs.length };
+}
+
+function monthCells(year, month) {
+  const first = new Date(year, month - 1, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const stats = periodStats();
+  const periodDays = new Set();
+  state.period.records.forEach((r) => {
+    const s = daySerial(r.startDate);
+    const e = daySerial(r.endDate || r.startDate);
+    if (Number.isFinite(s) && Number.isFinite(e)) {
+      for (let d = s; d <= e; d++) periodDays.add(d);
+    }
+  });
+  const predDays = new Set();
+  if (stats.predicted) {
+    const p = daySerial(stats.predicted);
+    for (let i = 0; i < 5; i++) predDays.add(p + i);
+  }
+  const today = daySerial(todayStr());
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(year, month - 1, i - offset + 1);
+    const str = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    const serial = daySerial(str);
+    cells.push({
+      day: d.getDate(),
+      date: str,
+      currentMonth: d.getMonth() === month - 1,
+      period: periodDays.has(serial),
+      pred: predDays.has(serial) && !periodDays.has(serial),
+      today: serial === today
+    });
+  }
+  return cells;
+}
+
+VIEWS.period = function () {
+  const stats = periodStats();
+  const recs = state.period.records.slice().sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+  if (!calCursor) {
+    const now = new Date();
+    calCursor = { y: now.getFullYear(), m: now.getMonth() + 1 };
+  }
+  const cells = monthCells(calCursor.y, calCursor.m);
+
+  const levelList = PERIOD_LEVELS.map((l) => {
+    const on = state.period.shareLevel === l.value;
+    return '<div class="level' + (on ? ' is-on' : '') + '" data-act="setLevel" data-v="' + l.value + '">' +
+      '<span class="level__radio"></span>' +
+      '<div><div class="level__t">' + l.label + '</div><div class="level__d">' + l.note + '</div></div>' +
+    '</div>';
+  }).join('');
+
+  const summary = stats.inPeriod
+    ? '今天在经期里。'
+    : stats.predicted
+      ? '下一次预计在 ' + stats.predicted.slice(5).replace('-', ' 月 ') + ' 日，还有 ' + Math.max(0, daysBetween(todayStr(), stats.predicted)) + ' 天。'
+      : '记录还不够，多记两次就能算出周期。';
+
+  return pageHead('经期', 'CYCLE', '<button class="btn btn--primary btn--sm" data-act="addPeriod"><svg class="icon"><use href="#i-plus"/></svg>记一次</button>') +
+    '<div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">' +
+      '<div class="stat stat--sage"><span class="stat__n">' + (stats.avg || '—') + '</span><span class="stat__k">平均周期（天）</span></div>' +
+      '<div class="stat stat--blue"><span class="stat__n">' + (stats.count || 0) + '</span><span class="stat__k">累计记录</span></div>' +
+      '<div class="stat stat--sand"><span class="stat__n">' + (stats.predicted ? Math.max(0, daysBetween(todayStr(), stats.predicted)) : '—') + '</span><span class="stat__k">距下次预计（天）</span></div>' +
+    '</div>' +
+    '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div class="card-title">' + calCursor.y + ' 年 ' + calCursor.m + ' 月</div>' +
+        '<div class="row" style="gap:4px">' +
+          '<button class="btn btn--sm" data-act="calPrev">‹</button>' +
+          '<button class="btn btn--sm" data-act="calNext">›</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cal">' +
+        ['一', '二', '三', '四', '五', '六', '日'].map((w) => '<div class="cal__wd">' + w + '</div>').join('') +
+        cells.map((c) => '<div class="cal__d' + (c.currentMonth ? ' is-month' : '') +
+          (c.period ? ' is-period' : '') + (c.pred ? ' is-pred' : '') + (c.today ? ' is-today' : '') + '">' + c.day + '</div>').join('') +
+      '</div>' +
+      '<div class="cal-legend">' +
+        '<span><i style="background:#dceadf"></i>记录中的经期</span>' +
+        '<span><i style="border:1px dashed #a9bfdc"></i>预计下次</span>' +
+        '<span><i style="box-shadow:inset 0 0 0 1.5px #476aaa"></i>今天</span>' +
+      '</div>' +
+      '<div class="hint">' + summary + '（预测只按历史记录推算，仅供生活记录参考）</div>' +
+    '</div>' +
+
+    '<div class="card" style="margin-bottom:16px">' +
+      '<div class="card-head"><div class="card-title">伴侣可见范围</div><span class="tiny">由你决定</span></div>' +
+      '<div class="level-list">' + levelList + '</div>' +
+      '<div class="hint">这是本地演示版：设置会被记住，但两台设备之间还不会同步。想要真同步，需要接一个云数据库。</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-head"><div class="card-title">记录</div><span class="tiny">' + recs.length + ' 条</span></div>' +
+      (recs.length ? recs.map((r) => {
+        const len = Math.max(1, daysBetween(r.startDate, r.endDate || r.startDate) + 1);
+        return '<div class="rec">' +
+          '<span class="mono" style="font-size:12.5px">' + r.startDate.slice(5) + ' → ' + (r.endDate || r.startDate).slice(5) + '</span>' +
+          '<span class="tiny">' + len + ' 天</span>' +
+          (r.symptoms && r.symptoms.length ? '<span class="chip chip--sage" style="font-size:10.5px">' + esc(r.symptoms.join(' · ')) + '</span>' : '') +
+          (r.note ? '<span class="tiny truncate" style="max-width:160px">' + esc(r.note) + '</span>' : '') +
+          '<span class="grow"></span>' +
+          '<button class="link" style="color:#b3bfcb;font-size:11.5px" data-act="delPeriod" data-id="' + r.id + '">删除</button>' +
+        '</div>';
+      }).join('') : '<div class="empty">还没有记录。</div>') +
+    '</div>';
+};
+
+function openPeriodEditor() {
+  const today = todayStr();
+  openModal(
+    '<div class="modal__head"><div class="modal__title">记一次经期</div>' +
+      '<button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    '<div class="row" style="gap:10px">' +
+      '<div class="field grow"><label class="field-label">开始</label><input class="input" type="date" id="pStart" value="' + today + '"></div>' +
+      '<div class="field grow"><label class="field-label">结束</label><input class="input" type="date" id="pEnd" value="' + today + '"></div>' +
+    '</div>' +
+    '<div class="field"><label class="field-label">症状（可选，逗号分隔）</label>' +
+      '<input class="input" id="pSym" placeholder="疲惫、腰酸、心情低落"></div>' +
+    '<div class="field"><label class="field-label">备注（可选）</label>' +
+      '<input class="input" id="pNote" placeholder="只有自己看得到"></div>' +
+    '<div class="modal__foot">' +
+      '<button class="btn" data-act="closeModal">取消</button>' +
+      '<button class="btn btn--primary" data-act="savePeriod">记下</button>' +
+    '</div>');
+}
+
+/* ============================================================
+   14. 图片处理
+   ============================================================ */
+function compressImage(file, maxW, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, (maxW || 1100) / img.width);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', quality || 0.72));
+      };
+      img.onerror = () => reject(new Error('这张图片打不开，可能是 HEIC 格式'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('读取文件失败'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// 图片先传到房间的磁盘上，state 里只留一个地址；对方拉取时也走同一个地址。
+async function uploadPhotoToRoom(dataUrl) {
+  const res = await fetch('/api/space/photo', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dataUrl })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error((data.error && data.error.message) || '照片没能传上去');
+  return data.url;
+}
+
+async function importPhotos(files) {
+  const list = Array.prototype.slice.call(files);
+  if (!list.length) return;
+  if (!SPACE.ready) { toast('还没和房间连上，等两秒再试一次'); return; }
+  toast('正在处理 ' + list.length + ' 张照片…');
+  let ok = 0;
+  for (const f of list) {
+    try {
+      const dataUrl = await compressImage(f, 1200, 0.75);
+      const url = await uploadPhotoToRoom(dataUrl);
+      state.photos.push({ id: uid(), src: url, note: '', createdAt: Date.now(), date: todayStr(), by: state.role });
+      ok += 1;
+    } catch (e) {
+      console.warn('[space] 图片处理失败', e);
+      toast(e.message || '有一张照片没能处理');
+    }
+  }
+  if (ok) {
+    const gained = award('photo', ok);
+    save(true);
+    render();
+    toast('放进相册 ' + ok + ' 张' + (gained ? ' · 猫粮 +' + gained : ''));
+  }
+}
+
+/* ============================================================
+   15. 交互
+   ============================================================ */
+function setRole(role) {
+  state.role = role;
+  save();
+  render();
+  toast('现在是「' + nameOf(role) + '」的视角');
+}
+
+function findById(list, id) { return list.find((x) => x.id === id); }
+
+const ACTIONS = {
+  closeModal: () => closeModal(),
+
+  swapRole: () => setRole(otherRole(state.role)),
+
+  joinConfirm() {
+    const input = $('#joinCode');
+    const code = ((input && input.value) || '').trim().toUpperCase();
+    if (code.length < 4) { toast('房间码是六位'); return; }
+    closeModal();
+    joinRoom(code);
+  },
+
+  copyInvite() { copyInviteLink(); },
+
+  joinAsk: () => askJoin(),
+
+  writeLetter: () => openLetterComposer(''),
+
+  readLetter: (el) => openLetter(el.dataset.id),
+
+  replyLetter(el) {
+    const id = el.dataset.id;
+    closeModal();
+    setTimeout(() => openLetterComposer(id), 30);
+  },
+
+  sendLetter(el) {
+    const box = $('#letterInput');
+    const text = (box && box.value || '').trim();
+    if (!text) { toast('还没写内容'); return; }
+    const replyTo = el.dataset.reply || '';
+    state.messages.push({ id: uid(), author: state.role, text, createdAt: Date.now(), replyTo: replyTo || null });
+    const gained = award('message', 1);
+    save(true);
+    closeModal();
+    render();
+    toast((replyTo ? '回信已经寄出' : '信已经放进信箱') + (gained ? ' · 猫粮 +' + gained : ''));
+  },
+
+  delMsg(el) {
+    const id = el.dataset.id;
+    state.messages = state.messages.filter((m) => m.id !== id);
+    save(true); render(); toast('删掉了');
+  },
+
+  addTodo() {
+    const input = $('#todoInput');
+    const text = (input && input.value || '').trim();
+    if (!text) { toast('写一件小事'); return; }
+    state.todos.unshift({ id: uid(), text, done: false, owner: state.role, createdAt: Date.now(), doneAt: null });
+    save(true); render(); toast('加进清单了');
+  },
+
+  toggleTodo(el) {
+    const t = findById(state.todos, el.dataset.id);
+    if (!t) return;
+    t.done = !t.done;
+    t.doneAt = t.done ? Date.now() : null;
+    const gained = t.done ? award('todo', 1) : 0;
+    save(true); render();
+    if (t.done) toast(gained ? '划掉了 · 猫粮 +' + gained : '划掉了');
+  },
+
+  delTodo(el) {
+    state.todos = state.todos.filter((t) => t.id !== el.dataset.id);
+    save(true); render();
+  },
+
+  filterTodo(el) {
+    state.ui.todoFilter = el.dataset.f;
+    save(); render();
+  },
+
+  openPhoto(el) {
+    const p = findById(state.photos, el.dataset.id);
+    if (p) openLightbox(p.src, [p.date, nameOf(p.by), p.note].filter(Boolean).join(' · '));
+  },
+
+  editPhotoNote(el) {
+    const p = findById(state.photos, el.dataset.id);
+    if (!p) return;
+    openModal(
+      '<div class="modal__head"><div><div class="modal__title">给这张照片写一句</div>' +
+        '<div class="tiny" style="margin-top:3px">' + esc(nameOf(p.by)) + ' 传于 ' + esc(p.date || '') + '</div></div>' +
+        '<button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+      '<div class="field"><input class="input" id="photoNote" maxlength="40" placeholder="那天的风很大 / 它第一次看海" value="' + esc(p.note) + '"></div>' +
+      '<div class="modal__foot"><button class="btn" data-act="closeModal">算了</button>' +
+      '<button class="btn btn--primary" data-act="savePhotoNote" data-id="' + p.id + '">保存</button></div>'
+    );
+    setTimeout(() => { const i = $('#photoNote'); if (i) { i.focus(); i.select(); } }, 60);
+  },
+
+  savePhotoNote(el) {
+    const p = findById(state.photos, el.dataset.id);
+    if (!p) return;
+    p.note = ($('#photoNote').value || '').trim().slice(0, 40);
+    save(true); closeModal(); render(); toast('说明写好了');
+  },
+
+  delPhoto(el) {
+    const id = el.dataset.id;
+    const p = findById(state.photos, id);
+    if (!window.confirm('删掉这张照片？删了就找不回来了。')) return;
+    state.photos = state.photos.filter((x) => x.id !== id);
+    if (p && p.src) {
+      fetch('/api/space/photo/remove', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: p.src })
+      }).catch(() => { /* 文件删不掉也不影响页面 */ });
+    }
+    save(true); render(); toast('删掉了');
+  },
+
+  openRaw(el) {
+    const a = findById(state.approvals, el.dataset.aid);
+    if (a && a.images && a.images[Number(el.dataset.src)]) openLightbox(a.images[Number(el.dataset.src)], '');
+  },
+
+  saveAnniv() {
+    const date = ($('#startDate').value || '').trim();
+    state.couple.startDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+    state.couple.meName = ($('#meName').value || '').trim().slice(0, 12);
+    state.couple.taName = ($('#taName').value || '').trim().slice(0, 12);
+    save(true); render(); toast('设置已保存');
+  },
+
+  setStartDate() {
+    const date = ($('#startDateQuick').value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('先选一个日期'); return; }
+    state.couple.startDate = date;
+    save(true); render(); toast('从这天开始算起');
+  },
+
+  newEvent() { closeModal(); setTimeout(() => openEventEditor(''), 30); },
+
+  editEvent(el) { closeModal(); setTimeout(() => openEventEditor(el.dataset.id), 30); },
+
+  saveEvent(el) {
+    const title = ($('#evTitle').value || '').trim();
+    const date = ($('#evDate').value || '').trim();
+    if (!title) { toast('先写这是哪个日子'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('选一个日期'); return; }
+    const repeat = $('#evRepeat').value;
+    const note = ($('#evNote').value || '').trim();
+    const id = el.dataset.id;
+    const existing = id ? findById(state.events, id) : null;
+    if (existing) Object.assign(existing, { title, date, repeat, note });
+    else state.events.push({ id: uid(), title, date, repeat, note, by: state.role, createdAt: Date.now() });
+    save(true); closeModal(); render(); toast('记下了');
+  },
+
+  delEvent(el) {
+    state.events = state.events.filter((e) => e.id !== el.dataset.id);
+    save(true); closeModal(); render(); toast('删掉了');
+  },
+
+  async resetRoom() {
+    if (!window.confirm('会清空这个房间里的全部内容，包括对方也能看到的留言和相片。确定？')) return;
+    if (!window.confirm('真的清空？清空之后找不回来。')) return;
+    try {
+      const res = await fetch('/api/space/reset', { method: 'POST', credentials: 'same-origin' });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast((data.error && data.error.message) || '清空失败'); return; }
+      state = normalize(Object.assign(seed(), { role: state.role, ui: state.ui }));
+      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 忽略 */ }
+      applyMembers(data);
+      render();
+      save(true);
+      toast('房间已经空了，从头开始');
+    } catch (e) { toast('清空失败，检查一下网络'); }
+  },
+
+  newApproval: () => { closeModal(); setTimeout(openApprovalEditor, 30); },
+
+  apPick: () => pickApprovalImages(),
+
+  submitApproval() {
+    const title = ($('#apTitle').value || '').trim();
+    if (!title) { toast('先写想做什么'); return; }
+    state.approvals.unshift({
+      id: uid(), from: state.role, title, reason: ($('#apReason').value || '').trim(),
+      images: (window.__apImages || []).slice(), status: 'pending',
+      decidedAt: null, note: '', createdAt: Date.now()
+    });
+    window.__apImages = [];
+    const gained = award('approval', 1);
+    save(true); closeModal(); render();
+    toast(gained ? '申请已交给对方 · 猫粮 +' + gained : '申请已交给对方');
+  },
+
+  decide(el) { openDecide(el.dataset.id, el.dataset.v); },
+
+  confirmDecide(el) {
+    const a = findById(state.approvals, el.dataset.id);
+    if (!a || a.status !== 'pending') return;
+    a.status = el.dataset.v;
+    a.decidedAt = Date.now();
+    const note = $('#decideNote');
+    a.note = note ? note.value.trim() : '';
+    save(true); closeModal(); render();
+    toast(a.status === 'approved' ? '已批准' : '已否决');
+  },
+
+  delApproval(el) {
+    state.approvals = state.approvals.filter((a) => a.id !== el.dataset.id);
+    save(true); render();
+  },
+
+  openShop: () => openShop(),
+
+  buyFurniture(el) {
+    const f = FURNITURE.find((x) => x.id === el.dataset.id);
+    if (!f || state.pet.owned.includes(f.id)) return;
+    if (state.pet.points < f.price) { toast('猫粮还不够，还差 ' + (f.price - state.pet.points) + ' 分'); return; }
+    state.pet.points -= f.price;
+    state.pet.owned.push(f.id);
+    const slotKey = Object.keys(SLOTS).find((k) => SLOTS[k].type === f.slot && !state.pet.placed[k]);
+    if (slotKey) state.pet.placed[slotKey] = f.id;
+    save(true);
+    openShop();
+    toast(f.name + ' 已经摆在屋里了');
+  },
+
+  pickSlot(el) { pickSlot(el.dataset.slot); },
+
+  placeItem(el) {
+    const slot = el.dataset.slot;
+    state.pet.placed[slot] = el.dataset.id;
+    save(true); closeModal(); render(); toast('摆放好了');
+  },
+
+  clearSlot(el) {
+    delete state.pet.placed[el.dataset.slot];
+    save(true); closeModal(); render();
+  },
+
+  petTouch() {
+    const now = Date.now();
+    if (now - (state.pet.lastPettedAt || 0) < 8000) { showBubble('刚摸过啦，让它缓缓。'); return; }
+    state.pet.lastPettedAt = now;
+    bumpAffection(1);
+    save();
+    petTap();
+  },
+
+  petFeed() {
+    const now = Date.now();
+    if (now - (state.pet.lastFedAt || 0) < 60000) { toast('它刚吃过，等一小会儿'); return; }
+    if (state.pet.points < 10) { toast('猫粮不够 · 写封信、划掉一件小事都能赚'); return; }
+    state.pet.points -= 10;
+    state.pet.lastFedAt = now;
+    state.pet.affection = clamp((state.pet.affection || 0) + 6, 0, 100);
+    save(true);
+    render({ keepScroll: true });
+    setTimeout(() => {
+      showBubble(FEED_LINES[Math.floor(Math.random() * FEED_LINES.length)]);
+      emitFloat('♥', '#c98d92', 2);
+      petAnim.pose = 'happy';
+      petAnim.frame = 0;
+      petAnim.t = 0;
+      petAnim.until = 14;
+    }, 90);
+    toast('喂了一口 · 好感 +6');
+  },
+
+  petPlay() {
+    const now = Date.now();
+    if (now - (state.pet.lastPlayedAt || 0) < 30000) { toast('它还在喘气，等半分钟'); return; }
+    state.pet.lastPlayedAt = now;
+    state.pet.affection = clamp((state.pet.affection || 0) + 3, 0, 100);
+    save(true);
+    render({ keepScroll: true });
+    setTimeout(() => {
+      showBubble(PLAY_LINES[Math.floor(Math.random() * PLAY_LINES.length)]);
+      petAnim.pose = 'walk';
+      petAnim.frame = 0;
+      petAnim.t = 0;
+      petAnim.until = 30;
+      emitFloat('♪', '#93a1b2', 2);
+    }, 90);
+    toast('陪它玩了一会儿 · 好感 +3');
+  },
+
+  renamePet() {
+    openModal(
+      '<div class="modal__head"><div class="modal__title">给它起个名字</div>' +
+        '<button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+      '<div class="field"><input class="input" id="petNameInput" maxlength="10" placeholder="比如：煤球、小黑、团子" value="' + esc(state.pet.name) + '"></div>' +
+      '<div class="hint">最多 10 个字，随时可以改。</div>' +
+      '<div class="modal__foot"><button class="btn" data-act="closeModal">算了</button>' +
+      '<button class="btn btn--primary" data-act="savePetName">就叫这个</button></div>');
+    setTimeout(() => { const i = $('#petNameInput'); if (i) { i.focus(); i.select(); } }, 60);
+  },
+
+  savePetName() {
+    const v = ($('#petNameInput').value || '').trim();
+    if (!v) { toast('名字不能是空的'); return; }
+    state.pet.name = v;
+    save(true); closeModal(); render(); toast('它好像听懂了');
+  },
+
+  addPeriod: () => openPeriodEditor(),
+
+  savePeriod() {
+    const s = $('#pStart').value;
+    const e = $('#pEnd').value || s;
+    if (!s) { toast('选一个开始日期'); return; }
+    if (e < s) { toast('结束日期不能早于开始'); return; }
+    const sym = ($('#pSym').value || '').split(/[，,、\s]+/).filter(Boolean).slice(0, 5);
+    state.period.records.push({
+      id: uid(), startDate: s, endDate: e, symptoms: sym,
+      note: ($('#pNote').value || '').trim(), shared: true
+    });
+    if (!calCursor) {
+      const d = new Date(s + 'T00:00:00');
+      calCursor = { y: d.getFullYear(), m: d.getMonth() + 1 };
+    }
+    save(true); closeModal(); render(); toast('记下了');
+  },
+
+  delPeriod(el) {
+    state.period.records = state.period.records.filter((r) => r.id !== el.dataset.id);
+    save(true); render();
+  },
+
+  setLevel(el) {
+    state.period.shareLevel = Number(el.dataset.v);
+    save(); render();
+    toast('可见范围：' + PERIOD_LEVELS.find((l) => l.value === state.period.shareLevel).label);
+  },
+
+  calPrev() {
+    calCursor.m -= 1;
+    if (calCursor.m < 1) { calCursor.m = 12; calCursor.y -= 1; }
+    render();
+  },
+
+  calNext() {
+    calCursor.m += 1;
+    if (calCursor.m > 12) { calCursor.m = 1; calCursor.y += 1; }
+    render();
+  }
+};
+
+function openDecide(id, verdict) {
+  const a = findById(state.approvals, id);
+  if (!a) return;
+  openModal(
+    '<div class="modal__head"><div><div class="modal__title">' + (verdict === 'approved' ? '批准这张申请' : '否决这张申请') + '</div>' +
+      '<div class="tiny" style="margin-top:4px">' + esc(a.title) + '</div></div>' +
+      '<button class="modal__close" data-act="closeModal"><svg class="icon"><use href="#i-x"/></svg></button></div>' +
+    '<div class="field"><label class="field-label">附言（可选）</label>' +
+      '<textarea class="textarea" id="decideNote" style="min-height:80px" placeholder="' +
+      (verdict === 'approved' ? '好，我来准备。' : '这次先不了，下次吧。') + '"></textarea></div>' +
+    '<div class="modal__foot">' +
+      '<button class="btn" data-act="closeModal">再想想</button>' +
+      '<button class="btn ' + (verdict === 'approved' ? 'btn--primary' : 'btn--danger') + '" data-act="confirmDecide" data-id="' + id + '" data-v="' + verdict + '">' +
+      (verdict === 'approved' ? '批准' : '否决') + '</button>' +
+    '</div>');
+}
+
+function pickApprovalImages() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.multiple = true;
+  inp.onchange = async () => {
+    const room = 3 - (window.__apImages || []).length;
+    const files = Array.prototype.slice.call(inp.files || []).slice(0, Math.max(0, room));
+    for (const f of files) {
+      try {
+        const dataUrl = await compressImage(f, 900, 0.7);
+        const url = await uploadPhotoToRoom(dataUrl);
+        window.__apImages.push(url);
+      } catch (e) { toast(e.message || '图片没能加进来'); }
+    }
+    const host = $('#apImgs');
+    if (host) {
+      host.innerHTML = (window.__apImages || []).map((src, i) =>
+        '<div style="position:relative"><img src="' + src + '" style="width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #e4e8ea">' +
+        '<button data-reg="rmimg" data-i="' + i + '" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#25364c;color:#fff;font-size:11px;line-height:18px">×</button></div>').join('');
+    }
+  };
+  inp.click();
+}
+
+/* ============================================================
+   16. 备份
+   ============================================================ */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '两个人的空间-备份-' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('备份已下载');
+}
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !parsed.couple || !Array.isArray(parsed.messages)) throw new Error('文件格式不对');
+      if (!window.confirm('导入会覆盖这台设备上现在的所有内容，确定吗？')) return;
+      const base = seed();
+      state = normalize(Object.assign(base, parsed, {
+        couple: Object.assign(base.couple, parsed.couple || {}),
+        pet: Object.assign(base.pet, parsed.pet || {}),
+        period: Object.assign(base.period, parsed.period || {}),
+        ui: Object.assign(base.ui, parsed.ui || {})
+      }));
+      save(true);
+      render();
+      toast('备份已导入');
+    } catch (e) {
+      toast('这个文件读不出来：' + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   17. 启动
+   ============================================================ */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (el) {
+    const fn = ACTIONS[el.dataset.act];
+    if (fn && !el.disabled) {
+      e.preventDefault();
+      fn(el);
+    }
+    return;
+  }
+  const rm = e.target.closest('[data-reg="rmimg"]');
+  if (rm) {
+    window.__apImages.splice(Number(rm.dataset.i), 1);
+    rm.parentElement.remove();
+    return;
+  }
+  const who = e.target.closest('#whoRow .who__btn');
+  if (who) { setRole(who.dataset.role); }
+});
+
+$('#overlay').addEventListener('click', (e) => {
+  if (e.target === $('#overlay')) closeModal();
+});
+
+$('#lightbox').addEventListener('click', () => {
+  $('#lightbox').classList.remove('is-open');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+    $('#lightbox').classList.remove('is-open');
+  }
+});
+
+$('#pickFiles').addEventListener('change', (e) => {
+  const files = Array.prototype.slice.call(e.target.files || []);
+  e.target.value = '';
+  if (files.length) importPhotos(files);
+});
+
+$('#btnExport').addEventListener('click', exportBackup);
+$('#btnJoin').addEventListener('click', askJoin);
+$('#btnInvite').addEventListener('click', copyInviteLink);
+$('#btnImport').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) importBackup(f);
+});
+
+window.addEventListener('hashchange', render);
+
+/* ============================================================
+   17. 知乎：把 TA 会喜欢的内容搬进房间
+   ============================================================ */
+let zhihuGroups = null;
+let zhihuLoading = false;
+let zhihuError = '';
+
+function zhihuTitle(item) {
+  const raw = item?.Title || item?.Fullname || item?.Name || item?.Question?.Title || item?.Excerpt || item?.Content || '';
+  const text = String(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return text || '一条内容';
+}
+function zhihuUrl(item) {
+  return item?.Url || item?.URL || item?.url || '';
+}
+function zhihuMeta(item) {
+  if (!item) return '';
+  if (item.Fullname) return item.Headline || item.Description || '知乎用户';
+  const parts = [];
+  if (typeof item.LikeCount === 'number') parts.push(item.LikeCount + ' 赞同');
+  if (typeof item.CommentCount === 'number') parts.push(item.CommentCount + ' 评论');
+  if (item.CreatedAt) parts.push(fmtDate(Number(item.CreatedAt) * 1000));
+  return parts.join(' · ');
+}
+
+function zhihuFlat() {
+  const out = [];
+  (zhihuGroups || []).forEach((g, gi) => {
+    (g.items || []).forEach((it, ii) => {
+      out.push({ gi: gi, ii: ii, group: g.name, title: zhihuTitle(it), url: zhihuUrl(it), meta: zhihuMeta(it) });
+    });
+  });
+  return out;
+}
+
+async function loadZhihu() {
+  if (zhihuLoading) return;
+  zhihuLoading = true;
+  zhihuError = '';
+  if (currentRoute() === 'zhihu') render();
+  try {
+    const res = await fetch('/api/zhihu/feed', { method: 'POST', credentials: 'same-origin' });
+    const data = await res.json();
+    if (!data.ok) throw new Error((data.error && data.error.message) || '读取失败');
+    zhihuGroups = data.groups || [];
+  } catch (e) {
+    zhihuError = e.message || '读取失败';
+  }
+  zhihuLoading = false;
+  if (currentRoute() === 'zhihu') render();
+}
+
+VIEWS.zhihu = function () {
+  const p = ZHIHU.profile || {};
+  if (!zhihuGroups && !zhihuLoading && !zhihuError) loadZhihu();
+
+  const flat = zhihuFlat();
+  const reading = state.reading || [];
+
+  const head = pageHead(
+    '知乎上的我们',
+    'ZHIHU · 把 TA 会喜欢的东西搬进房间',
+    '<button class="btn btn--outline btn--sm" data-act="zhihuReload">重新读取</button>'
+  );
+
+  const who = '<div class="card" style="padding:16px 18px">' +
+    '<div class="zh-head">' +
+      (p.avatarUrl
+        ? '<img src="' + esc(p.avatarUrl) + '" alt="">'
+        : '<div class="msg__ava ava-me">' + esc(String(p.name || '知').slice(0, 1)) + '</div>') +
+      '<div style="min-width:0">' +
+        '<div style="font-size:15px;font-weight:600">' + esc(p.name || '知乎用户') + '</div>' +
+        '<div class="tiny">' + esc(p.headline || '知乎账号已连接，可以读取公开信息') + '</div>' +
+      '</div>' +
+      '<span class="chip chip--sage" style="margin-left:auto;flex:none">已连接</span>' +
+    '</div>' +
+  '</div>';
+
+  const readingCard = '<div class="card zh-sec" style="padding:16px 18px">' +
+    '<div class="zh-sec__title">我们的共读清单<span class="chip chip--plain">' + reading.length + '</span></div>' +
+    (reading.length ? reading.map((r, i) =>
+      '<div class="read-item">' +
+        '<div class="zh-item__main">' +
+          (r.url
+            ? '<a class="read-item__t" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + '</a>'
+            : '<span class="read-item__t">' + esc(r.title) + '</span>') +
+          (r.from ? '<div class="zh-item__m">来自「' + esc(r.from) + '」</div>' : '') +
+        '</div>' +
+        '<button class="link" style="color:#b3bfcb;flex:none;margin-top:2px" data-act="readDel" data-i="' + i + '">移出</button>' +
+      '</div>').join('')
+      : '<div class="tiny">从下面挑几条放进来，就是你们两个人的阅读清单。</div>') +
+  '</div>';
+
+  let body = '';
+  if (zhihuLoading) body = '<div class="card zh-sec"><div class="empty">正在读取你的知乎内容……</div></div>';
+  else if (zhihuError) body = '<div class="card zh-sec"><div class="empty">读取失败：' + esc(zhihuError) + '<br>稍后再点一次「重新读取」。</div></div>';
+  else if (!flat.length) body = '<div class="card zh-sec"><div class="empty">这个账号还没有可展示的内容。<br>去发几篇回答、关注几个人、收藏几条，这里就会有东西。</div></div>';
+
+  const groups = (zhihuGroups || []).map((g, gi) => {
+    const items = g.items || [];
+    if (!items.length) return '';
+    return '<div class="card zh-sec" style="padding:16px 18px">' +
+      '<div class="zh-sec__title">' + esc(g.name) + '<span class="chip chip--plain">' + items.length + '</span></div>' +
+      items.map((it, ii) => {
+        const k = flat.findIndex((x) => x.gi === gi && x.ii === ii);
+        const f = flat[k];
+        const added = reading.some((r) => (f.url && r.url === f.url) || r.title === f.title);
+        return '<div class="zh-item">' +
+          '<div class="zh-item__main">' +
+            (f.url
+              ? '<a class="zh-item__t" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.title) + '</a>'
+              : '<span class="zh-item__t">' + esc(f.title) + '</span>') +
+            (f.meta ? '<div class="zh-item__m">' + esc(f.meta) + '</div>' : '') +
+          '</div>' +
+          '<button class="zh-item__btn' + (added ? ' is-on' : '') + '" data-act="readAdd" data-k="' + k + '"' + (added ? ' disabled' : '') + '>' +
+            (added ? '已在清单' : '放进清单') +
+          '</button>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }).join('');
+
+  return head + who + readingCard + body + groups;
+};
+
+ACTIONS.zhihuReload = function () {
+  zhihuGroups = null;
+  zhihuError = '';
+  loadZhihu();
+};
+
+ACTIONS.readAdd = function (el) {
+  const f = zhihuFlat()[Number(el.dataset.k)];
+  if (!f) return;
+  if (!Array.isArray(state.reading)) state.reading = [];
+  const dup = state.reading.some((r) => (f.url && r.url === f.url) || r.title === f.title);
+  if (dup) return;
+  state.reading.unshift({ title: f.title, url: f.url, from: f.group, addedAt: Date.now() });
+  save(true);
+  toast('已放进共读清单');
+  render();
+};
+
+ACTIONS.readDel = function (el) {
+  const i = Number(el.dataset.i);
+  if (!Array.isArray(state.reading) || !state.reading[i]) return;
+  state.reading.splice(i, 1);
+  save(true);
+  render();
+};
+
+/* ============================================================
+   18. 启动：先决定是进房间，还是请对方先登录
+   ============================================================ */
+function applyZhihuIdentity(profile) {
+  const name = profile.name || '知乎用户';
+  if (!state.couple.meName || state.couple.meName === '我') state.couple.meName = name;
+  const row = $('#railMe');
+  if (!row) return;
+  row.hidden = false;
+  $('#railName').textContent = name;
+  const img = $('#railAvatar');
+  if (profile.avatarUrl) { img.src = profile.avatarUrl; img.alt = name; }
+  else { img.style.display = 'none'; }
+}
+
+async function loadProfile() {
+  try {
+    const res = await fetch('/api/oauth/profile', { credentials: 'same-origin' });
+    const data = await res.json();
+    if (data.ok && data.profile) {
+      ZHIHU.profile = data.profile;
+      applyZhihuIdentity(data.profile);
+      renderWho();
+      if (currentRoute() === 'zhihu') render();
+    }
+  } catch (e) { /* 昵称拿不到不影响进房间 */ }
+}
+
+(function boot() {
+  const err = ZHIHU.error && ZHIHU.error.message ? String(ZHIHU.error.message) : '';
+  if (err) {
+    const box = $('#gateErr');
+    if (box) box.innerHTML = '<div class="gate__err">上次登录没有完成：' + esc(err) + '</div>';
+  }
+  if (!ZHIHU.authorized) {
+    // 邀请链接在登录前就打开时，先记住房间码，授权回来再进。
+    takePendingJoin();
+    document.body.classList.add('is-locked');
+    render();
+    return;
+  }
+  const pendingJoin = takePendingJoin();
+  applyZhihuIdentity(ZHIHU.profile || {});
+  if (/[?&]oauth=/.test(location.search)) history.replaceState(null, '', '/#home');
+  render();
+  if (!ZHIHU.profile) loadProfile();
+  syncNow().then(() => { if (pendingJoin) joinRoom(pendingJoin); });
+  setInterval(pollSpace, 2200);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollSpace(); });
+})();
+
+console.log('%c黑猫与鲨鱼 · 两个人的空间', 'color:#476aaa;font-weight:600', '\n房间数据存在服务器的 SQLite 里，两个知乎账号看到的是同一份。相片暂存本机。');
+
+</script>
+</body>
+</html>

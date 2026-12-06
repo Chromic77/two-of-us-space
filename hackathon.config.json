@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "projectName": "知乎黑客松空间",
+  "projectSlug": "知乎黑客松空间",
+  "oauth": {
+    "enabled": true,
+    "appId": "1264",
+    "redirectUri": "https://150-109-158-220.sslip.io/auth/callback",
+    "credentialService": "zhihu-hackathon:知乎黑客松空间:2277f4b6b9",
+    "credentialAccount": "oauth-app-key"
+  },
+  "host": "127.0.0.1",
+  "port": 4173
+}
